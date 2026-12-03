@@ -1759,13 +1759,18 @@ static void wifi_native_smem_lock_diagnostic_lines(struct pwtg_result*r,const st
     unsigned valid=l->events>0&&l->events<=PMSL_RECORDS,k=valid?l->events-1:0;
     const struct pmsl_delivery*d=valid?&l->record[k]:0;
     const struct pmni_result*n=d?&d->native:0;
+    const struct pmrg_target*t=d?&d->target[0]:0;
+    const uint8_t*raw=t&&t->attempted&&t->page==PMSL_ADDRESS&&s->map.pass[1].nodes<=PMRG_NODES&&
+        t->index<s->map.pass[1].nodes?s->map.pass[1].node[t->index].raw:0;
+    if(raw&&(pwfi_le(raw+24,8)>PMSL_ADDRESS||pwfi_le(raw+32,8)<PMSL_ADDRESS+4095))raw=0;
+    uint64_t cap=raw?pwfi_le(raw+40,8):UINT64_MAX,attr=raw?pwfi_le(raw+48,8):UINT64_MAX;
     uint64_t at=n?n->command.address:0;
     uint64_t age=d&&n&&n->attempted&&d->opening.ticks&&n->before.ticks>=d->opening.ticks?n->before.ticks-d->opening.ticks:UINT64_MAX;
     uint64_t read=n?n->AT.read_par:0,write=n?n->AT.write_par:0;
     pwtg_line(r,0,"SMEM LOCK HOLD",l->error,s->phase);
     pwtg_line(r,1,"LOCK FLAGS BUSY",l->attempted|(l->unknown<<8)|(l->held<<16)|(l->released<<24),l->busy);
     pwtg_line(r,2,"EVENT PENDING",l->events,l->pending);
-    pwtg_line(r,3,"FIRST TOKEN",valid?l->record[0].native.value:0,valid&&l->events>=4?l->record[3].native.value:0);
+    pwtg_line(r,3,"GCD TYPE ERROR",raw?(uint32_t)pwfi_le(raw+56,4):UINT32_MAX,s->map.error);
     pwtg_line(r,4,"IO ERR KIND",n?n->error:0,n?n->command.kind:0);
     pwtg_line(r,5,"IO ISS RET",n?n->issued:0,n?n->returned:0);
     pwtg_line(r,6,"IO FLAGS VALUE",n?(n->attempted|(n->unknown<<8)|(n->complete<<16)):0,n?n->value:0);
@@ -1773,8 +1778,8 @@ static void wifi_native_smem_lock_diagnostic_lines(struct pwtg_result*r,const st
     pwtg_line(r,8,"PRE IO AGE",(uint32_t)(age>>32),(uint32_t)age);
     pwtg_line(r,9,"AT READ PAR",(uint32_t)(read>>32),(uint32_t)read);
     pwtg_line(r,10,"AT WRITE PAR",(uint32_t)(write>>32),(uint32_t)write);
-    pwtg_line(r,11,"GCD TARGETS",d?d->target[0].complete:0,d?d->target[1].complete:0);
-    pwtg_line(r,12,"GCD INDICES",d?d->target[0].index:0,d?d->target[1].index:0);
+    pwtg_line(r,11,"GCD CAP",(uint32_t)(cap>>32),(uint32_t)cap);
+    pwtg_line(r,12,"GCD ATTR",(uint32_t)(attr>>32),(uint32_t)attr);
     pwtg_line(r,13,"SMEM DONE ERR",s->smem.complete,s->smem.error);
     pwtg_line(r,14,"RMTFS DONE ERR",s->rmtfs.complete,s->rmtfs.error);
     pwtg_line(r,15,"OWNER ERR HELD",s->owner.error,s->owner.held);

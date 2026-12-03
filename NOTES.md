@@ -322,6 +322,33 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   RMTFS image, desktop baseline/root/backups preserved. Deletion manifest in
   SMEM diagnostic case. Total cleanup52files/1405305494logicalB (~1.31GiB);
   logical sizes do not measure physical APFS space reclaimed.
+- PHYSICAL SMEM diagnostic photoECC1D282: lockerror2/phase23, flags0x101,
+  busy0,events1,pending1, native attempted/issued/returned all0, address0,
+  PRE_IO_AGE unknown, bothGCDtargets incomplete, selectedindex0x10=16.
+  SMEMcapture/RMTFScomplete1,error0; ownererror0/held1. By actual target
+  function this entered a matching saved GCD node but failed descriptor or
+  current-node validation BEFORE native lock access. Exact GCD type still
+  unknown; do not claim a busy lock or native IO timeout. Photo/outcome and
+  selectedFASTBOOT receipt saved in firmware-native-smem-lock-diag-0001.
+- New LOCAL own-SFPB candidate qualified, NOT SENT yet: image
+  6bf0d0e557f4c4b2010002b4c46dca0aa82fed572e814927651566faec6468d8,
+  driver04046deb60b9099ba5ab01da5195b274a2c716ad5a9dc7508e650ec905f40f17.
+  Extend existing strict type0 GCD-gap branch ONLY to own0x1f43000 lock3
+  under existing SFPB profile. Require zero capabilities/attributes/owners,
+  no EFI overlap, fresh exact node equality, and actual Device R/W AT before
+  native IO. Lock acquisition/release/foreign-owner rules and deadlines
+  unchanged. All3 actual earlyEFI maps omit this page; ownDT, own vendor
+  stride/token and own SmemDxe source identify it. Fajita corroborates it.
+  GCD-gap cause is a hypothesis pending physical test; saved GCD type/cap/
+  attr/maperror now visible on a subsequent lock failure. No broader MMIO
+  admission, mapping change or foreign firmware imported.
+- ASAN/UBSAN actual composed lock31scenarios/36426checks PASS (original21
+  plus10 gap/competing/race/AT/source cases). Thirteen targeted public tests
+  PASS, including2641 bounded saved-display cases and SFPB ON/OFF exact-page,
+  adjacent-page/EFI-overlap/malformed-descriptor refusals. Current ARM64
+  COFF/MachO terminal/GOP closure/maxframe816B, displayOFF identical objects
+  and original81/codec PASS. Unchanged RMTFS producer evidence reused; no
+  full RMTFS rerun, QEMU rerun or CI. Fresh one-use physical test next.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.

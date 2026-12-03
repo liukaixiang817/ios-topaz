@@ -50,6 +50,9 @@ static void smem_prepare(void)
         put(q+24,n?PMSQ_BASE+PMSQ_BYTES:PMSQ_BASE,8);put(q+32,n?UINT64_MAX:PMSQ_BASE+PMSQ_BYTES-1,8);
         put(q+40,1,8);put(q+48,1,8);put(q+56,n?3:sm_gcd_kind?sm_gcd_kind:1,4);
     }
+#ifdef PMSQ_TEST_PREPARE_EXTRA
+    PMSQ_TEST_PREPARE_EXTRA();
+#endif
 }
 static int pmrd_translate(struct pmrd_at*t)
 {

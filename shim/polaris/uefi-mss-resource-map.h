@@ -138,6 +138,8 @@ static inline int pmrg_map_excludes(const struct pweh_result*h,uint64_t page)
  * ONLY these pages (PDC pdc_sync=b2e0100, bit9; restart_reg=c2b0000/4). A gap is not an MMIO or CPU permission grant: retain
  * its actual type0 record, fresh node equality, exclusive owner and the
  * exact pending command's Device R/W AT checks before any target access.
+ * The enabled own SFPB profile also names lock3 at0x1f43000 (own DT bank
+ * 0x1f40000/0x8000, eight locks; SmemDxe constructor and vendor stride0x1000).
  * No foreign/unallocated RAM, other device page or EFI overlap is admitted. */
 static inline int pmrg_efi_absent(const struct pweh_result*h,uint64_t page)
 {
@@ -158,7 +160,11 @@ static inline int pmrg_device_descriptor(const struct pweh_result*h,uint64_t pag
     if(base>page||end<page||end-page<4095||end-base==UINT64_MAX)return 0;
     uint64_t cap=pwfi_le(raw+40,8),attr=pwfi_le(raw+48,8);unsigned type=(unsigned)pwfi_le(raw+56,4);
     if(type==3)return (cap&1)&&attr<=1;
-    return (page==UINT64_C(0x4080000)||page==UINT64_C(0x4180000)||page==UINT64_C(0xb2e0000)||page==UINT64_C(0xc2b0000))&&
+    return (page==UINT64_C(0x4080000)||page==UINT64_C(0x4180000)||page==UINT64_C(0xb2e0000)||page==UINT64_C(0xc2b0000)
+#if defined(EFI_XNU_MSS_SFPB_IO_AVAILABLE) && EFI_XNU_MSS_SFPB_IO_AVAILABLE
+        ||page==UINT64_C(0x1f43000)
+#endif
+        )&&
         !type&&!cap&&!attr&&!pwfi_le(raw+60,4)&&!pwfi_le(raw+64,8)&&!pwfi_le(raw+72,8)&&pmrg_efi_absent(h,page);
 }
 /* Current namespace comparison only. No Device address is dereferenced here;
