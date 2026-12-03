@@ -18,6 +18,9 @@ static void map_at(struct pmni_translation*);
 static unsigned map_fault,publishes,map_group;
 static void map_at(struct pmni_translation*t)
 {
+#ifdef PMBM_TEST_AT_EXTRA
+    if(PMBM_TEST_AT_EXTRA(t))return;
+#endif
     if(t->page!=0x4080000&&t->page!=0x4180000&&t->page!=0xb2e0000&&t->page!=0xc2b0000)return;
     unsigned group=t->page==0xc2b0000?2:t->page==0xb2e0000?1:0;
     if(map_group<3&&map_group!=group)return;
@@ -54,7 +57,10 @@ static void map_setup(unsigned f,unsigned group)
     if(f==3)put((void*)entry,2,8);
     if(f==4)put((void*)table_base,(table_base+4096+3)|(UINT64_C(1)<<59),8);
 }
-int main(int argc,char**argv)
+#ifndef PMBM_TEST_ENTRY
+#define PMBM_TEST_ENTRY main
+#endif
+int PMBM_TEST_ENTRY(int argc,char**argv)
 {
     aop_test_open(argc,argv);unsigned cases=0;
     for(unsigned group=0;group<3;group++)for(unsigned f=0;f<19;f++){

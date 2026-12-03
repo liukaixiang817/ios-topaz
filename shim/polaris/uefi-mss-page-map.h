@@ -1,4 +1,5 @@
 /* Own-DT/vendor QDSP/RMB pair or PDC/restart: invalid L2, or one invalid L3 leaf.
+ * The enabled SFPB lock3 profile admits only its observed missing L3 leaf.
  * CPU0 exclusion and source qualification belong to the composed owner.
  * No allocation, firmware service, MMIO, valid-mapping replacement or undo.
  * The linked writable BSS table remains resident with the native parent. */
@@ -21,10 +22,19 @@ struct pmbm_state {
 };
 #define PMBM_LEAF_FLAGS UINT64_C(0x0060000000000603) /* PXN/UXN, AF, outer SH, Device0, EL1 RW */
 static inline unsigned pmbm_pages(uint64_t base)
-{return base==UINT64_C(0x4080000)?2:(base==UINT64_C(0xb2e0000)||base==UINT64_C(0xc2b0000))?1:0;}
+{
+#if EFI_XNU_MSS_SFPB_IO_AVAILABLE
+    if(base==UINT64_C(0x1f43000))return 1;
+#endif
+    return base==UINT64_C(0x4080000)?2:(base==UINT64_C(0xb2e0000)||base==UINT64_C(0xc2b0000))?1:0;
+}
 static inline uint64_t pmbm_leaf(uint64_t base,unsigned index)
 {
-    if(base==UINT64_C(0xb2e0000)||base==UINT64_C(0xc2b0000))return index==((base>>12)&511)?(base|PMBM_LEAF_FLAGS):0;
+    if(base==UINT64_C(0xb2e0000)||base==UINT64_C(0xc2b0000)
+#if EFI_XNU_MSS_SFPB_IO_AVAILABLE
+       ||base==UINT64_C(0x1f43000)
+#endif
+       )return index==((base>>12)&511)?(base|PMBM_LEAF_FLAGS):0;
     if(base!=UINT64_C(0x4080000))return 0;
     return index==128?(base|PMBM_LEAF_FLAGS):index==384?(UINT64_C(0x4180000)|PMBM_LEAF_FLAGS):0;
 }
@@ -35,6 +45,9 @@ static inline unsigned pmbm_hole(const struct pmpt_walk*w,uint64_t table)
     if((w->tcr&~UINT64_C(63))!=UINT64_C(0x280803500)||(w->tcr&63)<16||(w->tcr&63)>24||!pmbm_pages(w->address)||
        w->attempted!=1||w->first||(w->levels!=3&&w->levels!=4)||w->error!=3||w->stable!=1||w->complete)return 0;
     unsigned level=w->levels-1;
+#if EFI_XNU_MSS_SFPB_IO_AVAILABLE
+    if(w->address==UINT64_C(0x1f43000)&&level!=3)return 0;
+#endif
     if((level==3&&pmbm_pages(w->address)!=1)||w->descriptor[level])return 0;
     for(unsigned n=0;n<level;n++)if(w->descriptor[n]!=(w->descriptor[n]&UINT64_C(0x0000fffffffff000))+3)return 0;
     if(level==2){
@@ -47,6 +60,9 @@ static inline int pmbm_current(const struct pmbm_state*m)
 {
     if(!m->complete||m->error||!pmbm_pages(m->base))return 0;
     if(!m->installed)return !m->issued;
+#if EFI_XNU_MSS_SFPB_IO_AVAILABLE
+    if(m->base==UINT64_C(0x1f43000)&&m->level!=3)return 0;
+#endif
     if(m->installed!=1||m->issued!=1||m->returned!=1||(m->level!=2&&m->level!=3)||
        m->walk.levels!=m->level+1||m->entry!=m->walk.entry[m->level])return 0;
     if(m->level==2){if(m->value!=(m->table|3))return 0;}

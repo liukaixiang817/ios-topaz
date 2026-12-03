@@ -360,6 +360,36 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   frozen inputs/image and successfulRMTFS image retained, all photos/source/
   baseline/root/backups preserved. Manifest in firmware-native-smem-gap-0001.
   Cumulative57files/1461874504logicalB (~1.36GiB), not APFS physical accounting.
+- PHYSICAL SFPB-gap fix PASS, photo68D88C14: GCDtype0/error0/cap0/attr0,
+  first nativeREAD attempted1 at0x1f43000; IOerror3, issued0/returned0,
+  bothPAR0x80f (F1/FST7: stage1 level3 translation fault). PRE_IO_AGE0x4131;
+  no native lock-register load or store. SMEMcapture/RMTFScomplete1/error0,
+  ownererror0/held1. The namespace gap is confirmed and fixed; current CPU
+  mapping is missing/invalid at L3. Exact descriptor still needs current
+  qualified walk. Photo/outcome and selectedFASTBOOT receipt saved privately.
+- LOCAL single-L3 mapper candidate qualified, NOT SENT yet:
+  firmware-native-sfpb-map-0001 image4078f826157a1cb1d77d1dc9ae3cefd94972c62d0e8b0a757b822357bfca7083,
+  driver5c1d55670145cd055a260f59f497f2b83e60d1d9b4003cc2cd9dbfed962aa14c.
+  Reuse original typed MBA-owner mapping at BOOT_BEGIN before Modem startup.
+  Existing SFPB profile adds own0x1f43000 ONLY: actual stable zero L3 leaf,
+  no L2 allocation or replacement of any nonzero descriptor. Original atomic
+  publisher/cache/TLB sequence unchanged, all511 neighboring leaves untouched,
+  fresh exact post-Device R/W AT required. New retained mapping is checked by
+  pmbn_live. Existing correct Device mappings cause no table write. New saved
+  GOP selection identifies LOCK PAGE HOLD if the mapper fails. No firmware
+  mapping service, broader device window or persistent storage write added.
+- Actual ASAN/UBSAN mapping82 original +17 SFPB cases/12274394checks PASS;
+  wrong/nonzero/raced entries, invalid table source, lost retained mapping,
+  failed publication and AT failures refuse. Full enabled-layout auth/RMTFS
+  19scenarios/27247017checks PASS. Fourteen targeted public tests PASS, including
+  64actual mapping-display selection cases. Current ARM64 COFF/MachO native
+  vectors/terminal/GOP closure/maxframe816B and original81/codec PASS.
+  Actual SFPB-disabled composed mapping-peer objects (without sanitizer line
+  metadata) identical; production source outside SFPB conditional scope
+  unchanged. Full loader SFPB-OFF objects and historical QEMU not rerun.
+  Planned early stop of long original-suite rerun found no live test process:
+  it had already completed both82+17 cases successfully. No process killed,
+  no passed test rerun. Fresh one-use physical boot next; lock/WLAN still unproven.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
