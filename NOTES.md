@@ -390,6 +390,20 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   Planned early stop of long original-suite rerun found no live test process:
   it had already completed both82+17 cases successfully. No process killed,
   no passed test rerun. Fresh one-use physical boot next; lock/WLAN still unproven.
+- Single-L3 SFPB mapper4f3dd93 COMMITTED/PUSHED. Image4078f826... sentONCE
+  03:19:32.956045Z; USB03:19:40.897363Z; complete100573184B payload,
+  pre-native markerACK/nativeACK, hostexit0 at03:21:30.871046Z. Image/nonce
+  SPENT. Await human photo to establish actual mapping/lock progress; no
+  physical new-mapping, lock acquisition or WLAN/scan result yet. Exact source
+  snapshots, host receipt and outcome in firmware-native-sfpb-map-0001.
+  Observer remains PAUSED; no post-ACK USB polling. Human photo-then-FASTBOOT
+  workflow continues, selected-device recheck before next test only.
+- Deleted7 obsolete local files/59724044logicalB: spent prior GCD-gap image,
+  its regenerated disassemblies, new packaging intermediates and unused
+  instrumented comparison objects. Current frozen inputs/image, final qualified
+  OFF objects, successfulRMTFS image, desktop baseline/root/backups and all
+  photo/source evidence retained. Manifest in current SFPB-map case. Total
+  cleanup64files/1521598548logicalB (~1.42GiB), not physical APFS accounting.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
