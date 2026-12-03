@@ -309,6 +309,19 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   acquisition. Fajita reference uses lock3/0x1f43000, token1 and bounded retry.
   Only necessary15913B own vendor source hydrated; lock/address/owner agree,
   but the current exact failure is still unproven. Fresh one-use boot next.
+- SMEM diagnostic ea70ab6 (and physical milestone ef06e49) COMMITTED/PUSHED.
+  Image3f4d8d7d... sentONCE02:52:53.640498Z; complete100573184B USB payload,
+  pre-native markerACK and nativeACK, hostexit0 at02:54:51.449927Z. Image/nonce
+  SPENT. Awaiting human phone photo for actual lock failure details; nativeACK
+  alone is not evidence of SMEM/WLAN/scan success. No post-ACK USB polling;
+  human default photo-then-FASTBOOT workflow remains in effect. Exact source
+  snapshots and host receipt retained in firmware-native-smem-lock-diag-0001.
+- Additional cleanup:9 obsolete local files/106832906logicalB deleted, including
+  spent timing image, old regenerated disassemblies and decoded/compressed
+  packaging intermediates. Current frozen inputs, current image, successful
+  RMTFS image, desktop baseline/root/backups preserved. Deletion manifest in
+  SMEM diagnostic case. Total cleanup52files/1405305494logicalB (~1.31GiB);
+  logical sizes do not measure physical APFS space reclaimed.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
