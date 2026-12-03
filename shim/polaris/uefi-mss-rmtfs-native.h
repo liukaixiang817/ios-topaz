@@ -60,13 +60,30 @@ static inline int pmtf_live(struct pmtf_state*s)
 /* Never hash/read an in-flight descriptor or its protection-granule tail. */
 static inline void pmtf_seal(struct pmtf_state*s,const void*out,size_t bytes,uint8_t digest[32])
 {
+#if EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE
+    /* Same byte stream as the legacy loop, using the already qualified auth
+     * range hasher. Skip the descriptor granule and later service pointer;
+     * all control bytes, padding and the caller's output exclusion stay exact.
+     * This reduces CPU work inside the unchanged100ms transaction step. */
+    struct pwfi_sha256 h;pwfi_init(&h);uintptr_t a=(uintptr_t)out,b=a+bytes;
+    pmsn_hash_range(&h,(uintptr_t)s,(uintptr_t)s+PMSN_ASSIGNMENT_RAW,a,b);
+    pmsn_hash_range(&h,(uintptr_t)s+sizeof(struct pmsn_assignment),(uintptr_t)&s->service,a,b);
+    pmsn_hash_range(&h,(uintptr_t)&s->service+sizeof(s->service),(uintptr_t)s+sizeof(*s),a,b);
+    pwfi_final(&h,digest);
+#else
     struct pwfi_sha256 h;pwfi_init(&h);uintptr_t from=(uintptr_t)out,end=from+bytes;
     for(size_t n=0;n<sizeof(*s);n++){
         if((n>=PMSN_ASSIGNMENT_RAW&&n<sizeof(struct pmsn_assignment))||
            (n>=offsetof(struct pmtf_state,service)&&n<offsetof(struct pmtf_state,service)+8))continue;
         uintptr_t p=(uintptr_t)s+n;if(p>=from&&p<end)continue;pwfi_byte(&h,*(const uint8_t*)p);
     }pwfi_final(&h,digest);
+#endif
 }
+#if EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE
+#define pmtf_owner_seal pmsn_owner_seal
+#else
+#define pmtf_owner_seal pmsc_seal
+#endif
 static inline int pmtf_begin(struct pmtf_state*s,struct pmsn_state*a)
 {
     if(!s||!a||((uintptr_t)s&4095)||!pwmc_zero(s,sizeof(*s))||a->rmtfs||!pmsn_current(a)||!pmsn_child(a,(uintptr_t)s,sizeof(*s)))return 0;
@@ -87,8 +104,8 @@ static inline int pmtf_peers(struct pmtf_state*s,unsigned phase)
     for(unsigned n=0;n<7;n++){
         struct pmsb_peer*p=&q->peer[phase][n];if(!pwmc_zero(p,sizeof(*p))||!pmtf_live(s))return 0;
         p->target=(n+1)*0x100;p->issued=1;uint8_t before[32],after[32],ob[32],oa[32];
-        pmtf_seal(s,&p->raw,sizeof(p->raw),before);pmsc_seal(o,0,0,ob);int returned=pmtf_affinity(p->target,&p->raw);
-        pmtf_seal(s,&p->raw,sizeof(p->raw),after);pmsc_seal(o,0,0,oa);
+        pmtf_seal(s,&p->raw,sizeof(p->raw),before);pmtf_owner_seal(o,0,0,ob);int returned=pmtf_affinity(p->target,&p->raw);
+        pmtf_seal(s,&p->raw,sizeof(p->raw),after);pmtf_owner_seal(o,0,0,oa);
         if(returned!=1||!pgcd_equal(before,after,32)||!pgcd_equal(ob,oa,32)||p->raw!=1||!pmtf_live(s))return 0;p->returned=1;
     }return 1;
 }
@@ -126,14 +143,14 @@ static inline int pmtf_step(struct pmtf_state*s)
         uint8_t before[32],after[32],ob[32],oa[32];int returned;
         if(c.operation==PWMT_SMC){
             q->response[k]=c.registers;if(!pmsc_mark_effect(o,PMSC_SECURE))return pmtf_fail(s,3);
-            pmtf_seal(s,&q->response[k],sizeof(q->response[k]),before);pmsc_seal(o,0,0,ob);
+            pmtf_seal(s,&q->response[k],sizeof(q->response[k]),before);pmtf_owner_seal(o,0,0,ob);
             returned=pmtf_round(&q->response[k]);
-            pmtf_seal(s,&q->response[k],sizeof(q->response[k]),after);pmsc_seal(o,0,0,oa);
+            pmtf_seal(s,&q->response[k],sizeof(q->response[k]),after);pmtf_owner_seal(o,0,0,oa);
         }else{
             unsigned op=c.operation==PWMT_CLEAN?PWMK_CLEAN_INVALIDATE:PWMK_INVALIDATE;
-            pmtf_seal(s,&q->cache[k],sizeof(q->cache[k]),before);pmsc_seal(o,0,0,ob);
+            pmtf_seal(s,&q->cache[k],sizeof(q->cache[k]),before);pmtf_owner_seal(o,0,0,ob);
             returned=pmtf_cache_page((uintptr_t)&q->page,op,&q->cache[k]);
-            pmtf_seal(s,&q->cache[k],sizeof(q->cache[k]),after);pmsc_seal(o,0,0,oa);
+            pmtf_seal(s,&q->cache[k],sizeof(q->cache[k]),after);pmtf_owner_seal(o,0,0,oa);
         }
         if(!pgcd_equal(before,after,32)||!pgcd_equal(ob,oa,32)||!pmtf_live(s)||!pmsn_current((void*)(uintptr_t)s->auth))return pmtf_fail(s,3);q->after[k]=o->current;
 #if EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE

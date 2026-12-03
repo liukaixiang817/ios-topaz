@@ -194,6 +194,25 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   signed-record decode and outcome saved in firmware-native-modem-align2m-0001.
   Do not replay this image/nonce. Its current physical proof and current local
   artifacts are retained; previous obsolete images have deletion manifests.
+- RMTFS seal optimization built LOCALLY and qualified; NOT SENT yet. Existing
+  auth range hasher now seals exact RMTFS/owner byte streams only under the
+  existing envelope flag. Descriptor16KiB granule/service/output exclusions,
+  all ownership/command order and issued100ms/whole1s deadlines unchanged.
+  Real-layout protected-granule429 comparisons and independent Python SHA256
+  oracle PASS. Guarded ASAN/UBSAN RMTFS ON21400740/OFF21400693 checks,15scenarios
+  each PASS (full auth, zero/share,4round continuation and fault/no-retry paths);
+  nine public regressions PASS. Actual ARM64 COFF/MachO/terminal closure
+  maxframe816B and featureOFF exact objects PASS. Historical QEMU not rerun.
+  Candidate firmware-native-rmtfs-fast-seal-0001 image2150a9d9fd65eae2fad52ff57f3f5f0789bee7112547067e0b4ba0e26ed44494,
+  driver40f4fed05f8d7c61d89788d91d14fd1a8be541db135a277ad159626464cd837f.
+  Original81/codec PASS. Other production inputs match physical alignment
+  trial exactly; protected historical remote-memory7215a378 hunk uncommitted.
+  Host timing is not a phone timing result; physical RMTFS progress pending.
+- Future local trials reuse one read-only immutable payloaddc522cdb inode via
+  hardlinks (current master research/polaris/wifi-20261203/inputs/payload-dc522cdb.bin).
+  Never mutate this inode; new payload needs a separate file. Another2 unused
+  packaging files33919909B deleted after image validation, private SHA manifest
+  in the RMTFS candidate; baseline/root/backups/current artifacts retained.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
