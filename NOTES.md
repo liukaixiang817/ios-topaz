@@ -349,6 +349,17 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   COFF/MachO terminal/GOP closure/maxframe816B, displayOFF identical objects
   and original81/codec PASS. Unchanged RMTFS producer evidence reused; no
   full RMTFS rerun, QEMU rerun or CI. Fresh one-use physical test next.
+- Own SFPB-gap trial d4c3e08 COMMITTED/PUSHED. Image6bf0d0e5... sentONCE
+  03:04:08.293244Z; USB03:04:16.243442Z, full100573184B payload, markerACK/
+  nativeACK, hostexit0 at03:06:06.143052Z. Image/nonce SPENT. Await human
+  photo for actual lock/progress outcome; GCD-gap hypothesis and Wi-Fi success
+  NOT yet physically proven. No post-ACK USB poll. User photographs then
+  returnsFASTBOOT by default; next selected-device check only when continuing.
+- Deleted5 more obsolete files/56569010logicalB (previous spent SMEM diagnostic
+  image, its regenerated disassemblies, new packaging intermediates). Current
+  frozen inputs/image and successfulRMTFS image retained, all photos/source/
+  baseline/root/backups preserved. Manifest in firmware-native-smem-gap-0001.
+  Cumulative57files/1461874504logicalB (~1.36GiB), not APFS physical accounting.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
