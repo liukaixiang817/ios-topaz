@@ -991,7 +991,9 @@ __attribute__((noreturn)) static void power_unknown_hold(void)
     /* Remains terminal even if this local draw fails or is partial. No
      * foreign method, cleanup, response or CPU/private restoration follows. */
 #if EFI_XNU_WIFI_FIRMWARE_DIAGNOSTIC_ONLY && (EFI_XNU_WIFI_AUTH_METADATA_CHECKPOINT == 8 || EFI_XNU_WIFI_AUTH_METADATA_CHECKPOINT == 9 || EFI_XNU_WIFI_AUTH_METADATA_CHECKPOINT == 10)
-    if(1){wifi_native_startup_gop_evidence();}else
+    /* Before native startup, allocation/mapping failures still belong to
+     * their own retained GOP evidence. The native renderer refuses phase<4. */
+    if(wifi_native_boot_phase>=4&&!wln_cpu_on_issued){wifi_native_startup_gop_evidence();}else
 #endif
     {
 #if EFI_XNU_WIFI_EARLY_MEMORY_AVAILABLE

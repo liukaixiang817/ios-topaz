@@ -83,6 +83,28 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   no old100MB payload or188MB cloud Zig binary downloaded. Fresh candidate
   `research/polaris/uefi-ios-0190/wifi/firmware-native-modem-nc-map-0001` is being
   built in the non-iCloud source repo. No new Wi-Fi image has reached phone yet.
+- First fresh LOCAL Wi-Fi diagnostic sent once2026-12-03T01:16:52.894Z:
+  image01f973dbe572bad0a49b040052ed5236b8be4988de13b48c78a03671ffd1630d,
+  driver457d3815..., source8ac9be7 + preserved historical remote-memory7215a378
+  uncommitted hunk. Initial clean local checkout omitted that historical hunk;
+  the unused pristine build was retained, then the correct historical input
+  was restored BEFORE final qualification/phone send. Do NOT commit this hunk.
+  Actual currentCOFF/MachO/terminal closure/defaultOFF equality,38 tests and
+  NC+OFF fullauth10889707checks/36scenarios EACH pass. No CI build performed.
+- Physical outcome: FASTBOOT accepted; no UEFI USB service within210s, payload
+  transfer never started, nativeACK false. User photo shows last visible
+  WLED_NATIVE_ARCHIVE_OWNED=1; exact failure point/cause remains unproven.
+  This image/nonce SPENT, no replay. User returned with keys; actual selected
+  FASTBOOT confirmed01:21:32Z. Private output in local0190/wifi/
+  firmware-native-modem-nc-map-0001, including photo and source-used snapshot.
+- Found independent diagnostic dispatch defect: checkpoint8/9/10 always chose
+  native GOP even before native bootphase4, when that renderer always refuses.
+  Fixed to retain early allocation/mapping diagnostic selection before phase4.
+  Actual-function regression fails before fix and passes after;4 checkpoint
+  profiles x33792 state combinations;20 related tests PASS in30.404s.
+  New LOCAL candidate firmware-native-early-gop-0001 built/codec checked; actual
+  object qualification pending, no send yet. This improves observation only;
+  it does not prove the underlying MSS mapping issue or Wi-Fi connectivity.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
