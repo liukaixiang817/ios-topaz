@@ -8,7 +8,70 @@ and DO NOT authorize erasing this phone. On 2026-10-24 the user explicitly
 approved ONLY the proposed minimal userdata metadata repair, then continuing
 iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
 
-## Current handoff, 2026-10-27 (Asia/Shanghai)
+## Current retest handoff — 2026-12-03 (Asia/Shanghai)
+
+- User requests a current capability review and a physical retest, explicitly
+  choosing iOS desktop/touch/GPU over the newer firmware-only Wi-Fi diagnostic.
+  Download only necessary iCloud files; do not hydrate root images/backups or
+  historical build trees. This request does not resume the old unlimited Wi-Fi
+  development objective or authorize filesystem repair or partition writes.
+- Host-level read-only FASTBOOT confirms exactly one unlocked `polaris`.
+  Sandboxed FASTBOOT returned zero devices; that was not a disconnected phone.
+- Remote branch is `edaa4c33bb5a6117fc094717a7ba534dcc5540cc` (2026-11-08
+  00:54 Beijing). Latest kernel CI `42091724671`, head `d052dc6`, is success.
+  The original checkout HEAD remains stale `4f0ed6b`; keep its mirrored source
+  changes and unowned hunk intact. Its NOTES blob matches remote edaa4c3 exactly
+  before this entry; use the isolated shallow metadata checkout for this report.
+- Newly recovered private outcome corrects the stale UNSENT statement below:
+  `firmware-native-modem-nc-0001` was sent ONCE at 2026-11-07T16:56:17Z.
+  Its host exited 1; UEFI service was unavailable within 210 seconds, payload
+  transfer never started, native ACK was false. Image/nonce SPENT; no replay.
+  The outcome also records an offline validation bug: EFI memory-map Attribute
+  represents capabilities, not necessarily active settings. Physical failure
+  location/cause remains unproven; no Wi-Fi READY/network success follows.
+- Desktop history is iOS 16.5/20F66: four big cores, real GPU desktop rendering,
+  touch, official default wallpaper, host-supplied UTC/timezone, actual battery
+  readings and stock apps (Calculator 7*8=56; Apple TV welcome) were observed.
+  Wi-Fi/audio/camera remain unfinished; persistent iOS writes are not admitted.
+- Current prerequisite: one unmounted read-only ext4/journal check, reusing the
+  reviewed recovery image `ecb73be4...`, 63,381,504 bytes, and unchanged metadata
+  readers from 0187. Actual image/kernel/init/watchdog hashes verified. No iOS
+  boot grant yet; full root admission remains required if this prerequisite
+  passes. Private commands/results: `research/polaris/retest-20261203/`.
+- First physical recovery attempt: 2026-12-03T00:15:58.697838Z, image send
+  1.435s / boot 0.091s / both OKAY. No selected ADB within 60s, separate actual
+  host IOUSB snapshot had no phone; user reported black screen. No filesystem
+  read/mount/repair occurred. User returned it with keys; actual Polaris FASTBOOT
+  confirmed at 00:18:16.369399Z. Image acceptance is not recovery/XNU/UI success.
+- Normal existing Android boot at 00:19:26Z reached SDK33/Android13 and
+  boot_completed=1 at 00:20:35Z; root uid0 and historical device identity match.
+  pstore directory empty, no usable last_kmsg; no recovery failure cause proven.
+  Android bootreason says shutdown,battery, which is not independently bound to
+  the failed recovery attempt. Host ADB37.0.1 works; no backend/server changes.
+- A distinct second recovery check is prepared after normal Android service
+  return to FASTBOOT, using the SAME already-downloaded recovery image and
+  unchanged metadata readers, but 120s ADB discovery within the original 250s
+  work / 300s watchdog budget. Original first controller/results preserved.
+  This tests startup-state/wait-window uncertainty; it is not an iOS boot grant.
+- Second recovery attempt SUCCEEDED as a metadata diagnostic and returned to
+  actual FASTBOOT after 16.493s. Runtime init/watchdog/root/identity verified;
+  no persistent block mount, no repair/replay, userdata transient blockRO=1,
+  raw outer header byte-identical before/after. Current ext4 state1,
+  incompat65606 (RECOVER set), last_orphan4939786, error_count0; journal inode8,
+  sequence324961, pending_start1, errno0. THREE prerequisite checks refuse:
+  needs recovery, outstanding orphan, journal pending. This is not proof of
+  file corruption; full immutable-root audit and iOS desktop boot were NOT run.
+- Next ordinary-system attempt: boot existing Android and request full normal
+  shutdown instead of reboot-to-bootloader, then recheck after human FASTBOOT
+  entry. No manual journal replay, clean-bit clearing, fsck repair or persistent
+  storage modification is authorized by the desktop-retest request.
+- Normal Android full shutdown was requested through its supported `svc power
+  shutdown` at 2026-12-03T00:23:43Z, command exit0; human FASTBOOT return pending.
+  Ordinary Android boots/shutdown may update Android's own filesystem; the
+  no-storage-write claim above belongs only to the unmounted recovery checks.
+  Separate post-shutdown controller/result directory prepared, no third send yet.
+
+## Prior handoff, 2026-10-27 (Asia/Shanghai)
 
 **Source publication approval, human 2026-11-05:** user explicitly approved
 the push through218a4d4 to their liukaixiang817/ios-topaz repository, then said
