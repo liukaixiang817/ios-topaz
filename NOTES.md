@@ -169,6 +169,31 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   rehashed; baseline/master root/partition backups/current image and source
   retained. Private per-file SHA manifests obsolete-cleanup-0001/0002.json
   are inside firmware-native-modem-align2m-0001. No iCloud hydration/deletion.
+- PHYSICAL alignment fix PASS, sourcebe65381 COMMITTED/PUSHED. Imageb159ac39...
+  sentONCE01:53:10.144234Z; USB appeared01:53:18.297404Z, exact100573184B
+  local payload validated, markerACK/nativeACK, hostexit0 at01:55:08.064087Z.
+  Actual returned34800B pmnc record verified using current COFF field offsets
+  attempted34720/digest34756 and SHA256 seal: basef8000000/120MiB,
+  attempted1/error0/unknown0/pending0/complete1,5originalcalls,
+  preWB30720/postNormalNC30720 pages, PAR4400000000000b00 (outershareable).
+  This proves full own-bank NC conversion with strict map checks intact.
+  FreshNV/CE/HTT allocations accepted. No new CI or cloud payload download.
+- Latest human photo99E18A77 shows AUTHdone1/error0 and RMTFS HOLD4,
+  phase0x15=21,512pages, firsttransaction event/step1, rounds0,
+  error3=PWMT_TIME, cacheerror0/flags01010101, returned1. Saved age
+  0x2acc2a and eventspan0x2ac7ca (~146ms) exceed issuedstep100ms, inside
+  wholetransaction1s. No RMTFS secure round has issued. This is NOT a WLAN
+  READY/scan/join/IP result. Current timings include pre/post CPU hashing;
+  exact cache-instruction duration is not independently measured.
+  NEXT reuse existing bounded fast hashing for RMTFS seals/owner seals,
+  with byte-equivalence and protected-descriptor tests; retain all deadlines.
+- Human now says EVERY future photo implies they have manually returned to
+  FASTBOOT after taking it. Do not repeatedly request that action; verify
+  selected live FASTBOOT before next image and ask keys only if absent.
+  Latest actualselectedFASTBOOT verified; exact photo/source snapshots,
+  signed-record decode and outcome saved in firmware-native-modem-align2m-0001.
+  Do not replay this image/nonce. Its current physical proof and current local
+  artifacts are retained; previous obsolete images have deletion manifests.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
