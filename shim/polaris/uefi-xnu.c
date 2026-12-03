@@ -693,6 +693,15 @@ static void mss_memory_gop_evidence(void)
         pwtg_line(r,7,"STATUS PRE",(uint32_t)(n->status[0]>>32),(uint32_t)n->status[0]);
         pwtg_line(r,8,"STATUS SET",(uint32_t)(n->status[1]>>32),(uint32_t)n->status[1]);
         pwtg_line(r,9,"STATUS POST",(uint32_t)(n->status[2]>>32),(uint32_t)n->status[2]);
+        if(n->error==6&&n->calls==PMNC_CALLS){
+            struct pmnc_map_delta delta;pmnc_map_diagnostic(&n->map[0],&n->map[1],n->base,&delta);
+            pwtg_line(r,10,"DELTA WHY DIR",delta.reason,delta.direction);
+            pwtg_line(r,11,"DELTA TYPE",delta.type[0],delta.type[1]);
+            pwtg_line(r,12,"DELTA PA",(uint32_t)(delta.physical>>32),(uint32_t)delta.physical);
+            pwtg_line(r,13,"DELTA ATTR0",(uint32_t)(delta.attributes[0]>>32),(uint32_t)delta.attributes[0]);
+            pwtg_line(r,14,"DELTA ATTR1",(uint32_t)(delta.attributes[1]>>32),(uint32_t)delta.attributes[1]);
+            pwtg_line(r,15,"DELTA IX BYTE",(delta.index[0]<<16)|delta.index[1],delta.byte_offset);
+        }
         (void)pwtg_draw(r);early_wifi_gop_raw();return;
     }
 #endif

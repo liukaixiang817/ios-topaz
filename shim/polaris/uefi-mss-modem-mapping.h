@@ -193,5 +193,61 @@ static inline int pmnc_run(struct pmnc_result*r,const struct pwea_native*e,const
     if(!pmnc_at_bank(r,1))return 0;
     r->complete=1;pweh_digest(r,offsetof(struct pmnc_result,digest),r->digest);return 1;
 }
+/* Explain a refused comparison using ONLY the two saved maps. This does not
+ * authorize a delta or call firmware, translate, or access a described page. */
+struct pmnc_map_delta {
+    uint64_t physical,attributes[2];
+    uint32_t reason,direction,type[2],index[2],byte_offset;
+};
+static inline void pmnc_map_diagnostic(const struct pwea_map*before,const struct pwea_map*after,
+    uint64_t base,struct pmnc_map_delta*out)
+{
+    for(unsigned n=0;n<sizeof(*out);n++)((uint8_t*)out)[n]=0;
+    struct polaris_efi_memory checked;
+    if(!before->map.valid||!after->map.valid||before->map.status||after->map.status||
+       before->map.stride!=after->map.stride||base>UINT64_MAX-PMNC_BYTES||
+       !polaris_efi_memory_check(before->data,before->map.bytes,PGCD_MAP_CAP,before->map.stride,&checked)||
+       !polaris_efi_memory_check(after->data,after->map.bytes,PGCD_MAP_CAP,after->map.stride,&checked)){
+        out->reason=1;return;
+    }
+    unsigned stride=(unsigned)before->map.stride;
+    for(unsigned direction=0;direction<2;direction++){
+        const struct pwea_map*a=direction?after:before,*b=direction?before:after;
+        for(uint64_t at=0;at<a->map.bytes;at+=stride){
+            const struct efi_memory*d=(const void*)(a->data+at);
+            uint64_t cursor=d->physical,end=cursor+d->pages*4096;
+            while(cursor<end){
+                unsigned found=0,other=0;uint64_t next=end;
+                const struct efi_memory*match=0;
+                for(uint64_t bt=0;bt<b->map.bytes;bt+=stride){
+                    const struct efi_memory*e=(const void*)(b->data+bt);uint64_t stop=e->physical+e->pages*4096;
+                    if(e->physical>cursor||cursor>=stop)continue;
+                    found++;match=e;other=(unsigned)(bt/stride);if(stop<next)next=stop;
+                }
+                if(cursor<base&&base<next)next=base;
+                if(cursor<base+PMNC_BYTES&&base+PMNC_BYTES<next)next=base+PMNC_BYTES;
+                unsigned why=0,byte=0;
+                if(found!=1||next<=cursor)why=2;
+                else if(d->type!=match->type)why=3;
+                else if(d->virtual_address||match->virtual_address)why=4;
+                else if(cursor>=base&&cursor<base+PMNC_BYTES&&d->type!=2)why=5;
+                else if(d->attributes!=match->attributes)why=6;
+                else for(unsigned k=4;k<stride;k++){
+                    if(k>=8&&k<40)continue;
+                    if(a->data[at+k]!=b->data[(uint64_t)other*stride+k]){why=7;byte=k;break;}
+                }
+                if(why){
+                    out->reason=why;out->direction=direction;out->physical=cursor;out->byte_offset=byte;
+                    out->type[direction]=d->type;out->attributes[direction]=d->attributes;
+                    out->index[direction]=(unsigned)(at/stride);
+                    if(found==1){out->type[1-direction]=match->type;out->attributes[1-direction]=match->attributes;
+                        out->index[1-direction]=other;}
+                    return;
+                }
+                cursor=next;
+            }
+        }
+    }
+}
 #endif
 #endif

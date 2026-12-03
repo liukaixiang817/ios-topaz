@@ -12,6 +12,62 @@ HEADER = ROOT/'shim/polaris/uefi-mss-modem-mapping.h'
 
 
 class ModemNormalNCTests(unittest.TestCase):
+    def test_saved_map_diagnostic_explains_refusals_without_changing_the_maps(self):
+        header = HEADER.read_text()
+        funcs = function(header, 'struct pmnc_map_delta {')+';\n'
+        for signature in ('static inline void pmnc_map_diagnostic(',
+                          'static inline int pmnc_map_direction(', 'static inline int pmnc_maps('):
+            funcs += function(header, signature)
+        execute('#include "'+str(ROOT/'shim/polaris/uefi-memory.h')+'"\n'+r'''
+#include <assert.h>
+#include <string.h>
+#define PGCD_MAP_CAP 8192
+#define PMNC_BYTES UINT64_C(0x7800000)
+struct pwea_map {struct {uint64_t bytes,stride,key,status;unsigned valid,version;}map;uint8_t data[8192];};
+''' + funcs + r'''
+static void emit(struct pwea_map*m,unsigned index,unsigned type,uint64_t base,uint64_t bytes,uint64_t attr){
+ struct efi_memory d={.type=type,.physical=base,.pages=bytes/4096,.attributes=attr};
+ memcpy(m->data+index*48,&d,40);memset(m->data+index*48+40,0x5a,8);
+}
+static struct pmnc_map_delta diagnose(struct pwea_map*a,struct pwea_map*b){
+ struct pwea_map aa=*a,bb=*b;struct pmnc_map_delta out;
+ pmnc_map_diagnostic(a,b,0xf8000000,&out);
+ assert(!memcmp(a,&aa,sizeof(*a))&&!memcmp(b,&bb,sizeof(*b)));
+ return out;
+}
+int main(void){
+ struct pwea_map a={.map={.bytes=144,.stride=48,.key=1,.valid=1,.version=1}};
+ emit(&a,0,7,0x80000000,4096,8);emit(&a,1,2,0xf8000000,PMNC_BYTES,15);
+ emit(&a,2,3,0x180000000,4096,8);
+ struct pwea_map b=a;struct pmnc_map_delta d=diagnose(&a,&b);
+ assert(!d.reason&&pmnc_maps(&a,&b,0xf8000000));
+ /* A setter's extra page-table allocation must remain refused and visible. */
+ ((struct efi_memory*)b.data)->type=4;d=diagnose(&a,&b);
+ assert(d.reason==3&&!d.direction&&d.physical==0x80000000&&d.type[0]==7&&d.type[1]==4);
+ assert(!pmnc_maps(&a,&b,0xf8000000));
+ for(unsigned index=0;index<3;index++)for(unsigned bit=0;bit<64;bit++){
+  b=a;struct efi_memory*m=(void*)(b.data+index*48);m->attributes^=UINT64_C(1)<<bit;
+  d=diagnose(&a,&b);assert(d.reason==6&&d.index[0]==index&&d.index[1]==index);
+  assert(d.attributes[0]==((struct efi_memory*)(a.data+index*48))->attributes&&d.attributes[1]==m->attributes);
+  assert(!pmnc_maps(&a,&b,0xf8000000));
+ }
+ b=a;((struct efi_memory*)(b.data+48))->virtual_address=0xf8000000;
+ d=diagnose(&a,&b);assert(d.reason==4);
+ b=a;b.data[40]^=1;d=diagnose(&a,&b);assert(d.reason==7&&d.byte_offset==40);
+ b=a;b.map.bytes=96;d=diagnose(&a,&b);assert(d.reason==2&&!d.direction&&d.physical==0x180000000);
+ d=diagnose(&b,&a);assert(d.reason==2&&d.direction==1&&d.physical==0x180000000);
+ b=a;b.map.bytes=PGCD_MAP_CAP+48;d=diagnose(&a,&b);assert(d.reason==1);
+ b=a;b.map.stride=40;d=diagnose(&a,&b);assert(d.reason==1);
+ b=a;((struct efi_memory*)(b.data+48))->pages=UINT64_MAX;d=diagnose(&a,&b);assert(d.reason==1);
+ /* Equivalent descriptor splitting is still not an unexplained delta. */
+ b=a;b.map.bytes=192;emit(&b,1,2,0xf8000000,4096,15);
+ emit(&b,2,2,0xf8001000,PMNC_BYTES-4096,15);emit(&b,3,3,0x180000000,4096,8);
+ d=diagnose(&a,&b);assert(!d.reason&&pmnc_maps(&a,&b,0xf8000000));
+ d=diagnose(&b,&a);assert(!d.reason&&pmnc_maps(&b,&a,0xf8000000));
+ return 0;
+}
+''')
+
     def test_exact_translation_every_page_domains_and_bit_refusals(self):
         decl = function((ROOT/'shim/polaris/uefi-wifi-remote-memory.h').read_text(),
                         'struct pwmc_translation {')+';\n'

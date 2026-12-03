@@ -105,6 +105,25 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   New LOCAL candidate firmware-native-early-gop-0001 built/codec checked; actual
   object qualification pending, no send yet. This improves observation only;
   it does not prove the underlying MSS mapping issue or Wi-Fi connectivity.
+- Second fresh local image ab564003e59c3938aee2eceaef8273e1f4223e416935150383092eba52a4552f
+  sent once01:24:18.972Z, source46e2c9b. Early-GOP fix WORKS: user photo shows
+  MODEM NC attempted1/error6, calls5/pending0, preAT0x7800=30720/postAT0,
+  bank0xf8100000, GCDcap0x400f before/after, activeattributes8->2 and all3
+  GCDstatuses0. Thus refusal is full saved EFI map comparison, AFTER accepted
+  setter/getter and BEFORE post-NC AT traversal. Actual NC translations and
+  Wi-Fi READY are still unproven. Exact descriptor delta still unknown.
+  No payload/nativeACK; host eventually times out210s, allspent/no replay.
+  User independently returned to FASTBOOT; host verified it after ending wait.
+  Photo/result/source-used snapshot saved in local0190/wifi/
+  firmware-native-early-gop-0001. Read-only host USB snapshot had no phone.
+- Added bounded diagnostic of the TWO SAVED maps only, with reason/direction,
+  physical address, before/aftertype/attributes and descriptor/byte indices on
+  existing GOP rows10..15. Original pmnc_maps/call/AT/run byte-identical; no
+  new firmware/AT/MMIO/SMC or target-data access, no guard relaxation. Six
+  targeted tests PASS, including map immutability/mutations/malformed bounds.
+  Fresh local firmware-native-map-delta-0001 built/original81+codec verified;
+  actual-object qualification in progress; NOT SENT. Determine actual delta
+  before changing any capability/ownership admission policy.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
