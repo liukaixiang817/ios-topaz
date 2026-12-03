@@ -8,6 +8,42 @@ and DO NOT authorize erasing this phone. On 2026-10-24 the user explicitly
 approved ONLY the proposed minimal userdata metadata repair, then continuing
 iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
 
+## Active Wi-Fi continuation — 2026-12-03 (Asia/Shanghai)
+
+- Later human instruction explicitly permits copying the active 16GiB root from
+  phone to computer over USB and requests LOCAL builds to conserve network
+  traffic. This overrides the earlier no-root-download preference and routine
+  CI-build guidance for future work. Non-iCloud workspace now exists at
+  `~/Library/Application Support/ios-topaz-local/`; the verified baseline is
+  also copied there. Root USB backup and local toolchain setup pending.
+- Human confirms the fresh desktop works: physical touch and screen normal;
+  then explicitly requests preserving this baseline and prioritizing Wi-Fi,
+  referencing kiwiiiii-eth/hakios-fajita and youzjuzi/dipper-xnu. This NEW request
+  authorizes Wi-Fi implementation/testing; retain the minimal-download limit,
+  temporary-boot workflow and all current-phone data/partition protections.
+- Baseline SAVED locally in ignored
+  `research/polaris/baselines/ios-16.5-desktop-20261203/`: exact boot.img
+  e7e776dc33288a72d54584c6d5f6d1d6e3c4212908d059203436bcd175234bd6,
+  payload.bin63cb23956ff4b5a8d1981a52ae5a9beda4cea956b74686d54bff95f8e664ad96,
+  manifests, SHA256SUMS, protocol/controller provenance, actual screenshot/log,
+  baseline.json and RESTORE.txt. Copies verified byte-for-byte and read-only.
+  No 16GiB root downloaded; it remains the fully verified immutable on-phone
+  root91515474... . Baseline restore needs a NEW qualified one-use session;
+  copied provenance controller is not permission to replay consumed records.
+- Fresh desktop acceptance: real SpringBoard/stock icons,4big SMP, A630 GLSL/
+  IOSurface/GMEM/EAGL pixel selftests PASS; completed GPU submissions progress
+  from256 to3584 during human operation; actual FG3/SMB2 sample15% charging.
+  Capture0004 has mixed moving rows, capture0005 is stable; human explicitly
+  reports no persistent corruption and normal touch. No measured FPS claim.
+  Phone remains LIVE in desktop-session-0001; use its exact controller native
+  drain/atomic exit before the next temporary trial. No new image sent yet.
+- Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
+  (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
+  Download only selected Wi-Fi sources/docs, never their binaries/firmware.
+  Next compare actual WCN3990/MSS/transport implementations with this phone's
+  DT/vendor source and existing native startup blocker; foreign status claims
+  do not establish current Polaris hardware success.
+
 ## Current retest handoff — 2026-12-03 (Asia/Shanghai)
 
 - User requests a current capability review and a physical retest, explicitly
@@ -70,6 +106,47 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   Ordinary Android boots/shutdown may update Android's own filesystem; the
   no-storage-write claim above belongs only to the unmounted recovery checks.
   Separate post-shutdown controller/result directory prepared, no third send yet.
+- Third recovery check after full Android shutdown PASSED all seven metadata
+  prerequisites: ext4 state1/incompat65602/last_orphan0/error_count0; journal
+  sequence326780/pending_start0/errno0. Init/root/watchdog verified, no mount,
+  transient blockRO, identical before/after outer header; actual FASTBOOT return
+  after 16.541s. Thus normal full shutdown resolved this prerequisite without
+  manual repair; do not describe the earlier refusal as the current state.
+  Full root/map/critical partition verification and desktop test remain next.
+- Preliminary report commit `50a2640` exists in the isolated metadata checkout;
+  original checkout Git and unowned source hunk remain untouched. Final report
+  will record the post-shutdown result and actual desktop outcome.
+- Fresh full read-only audit PASS: 138.090s; six GPT head/tail hashes and five
+  critical/ESP partition hashes match; both whole16GiB roots match91515474... /
+  689a8cd1...,142/182 extents and marker identities/pattern/raw inodes match,
+  no alias, ro,noload mount verified then unmounted, outer header unchanged and
+  clean, actual FASTBOOT confirmed. Full bytes hashed ON PHONE, not downloaded.
+- Retest selects unchanged physically proven0144 imagee7e776dc... (5,980,160B),
+  payload63cb2395... (36,459,872B), kernel7d248254... / CI41213766168, userland
+ 20F66/4big/A630/RAMCOW512. Same desktop payload was retained through0188.
+  This is the desktop baseline, not the unfinished0189 Wi-Fi firmware diagnostic.
+  Exact image/payload/driver-manifest hashes and current full-root evidence pass.
+  Original consumed0144 record, image, manifests and guards remain unchanged;
+  new `desktop-session-0001` is a separate repeat test, not a replayed session.
+  Historical compile/model evidence reused by unchanged artifact identity;
+  no new firmware build or new model/hardware success inferred. Avoid downloading
+ 220MB of unrelated old compiler/model evidence; retain exact pinned transport,
+  journal and strict native-drain/atomic-exit decoder sources fromb8544c7.
+  Private repeat controller `desktop-runtime.py` verifies artifact/current-root
+  bindings and consumes new image/payload attempts before send. Offline PASS.
+  libusb1.0.30 installed locally (623.9KB installed) for this existing protocol.
+- New desktop image sent ONCE 2026-12-03T00:34:37.073979Z / host0/ACK.
+  Actual Polaris UEFI product + waiting-payload observed. One exact63cb payload
+  began00:36:00.522540Z; transfer33.016s / validationACK, native-start request
+ 00:36:33.539280Z / ACK00:36:50.458186Z. No image/payload replay permitted in
+  this new session. Actual first capture: kernel-entered,216459B log, real panel
+  console,4/4 CPUs+SGI and SMP64callbacks/63remote PASS. No GUI/GPU completion
+  claimed from this early capture. Separate image-bound host UTC calibrated
+  ONCE; native APPLIED sequence1/count1/error0 independently confirmed; no RTC,
+  NVRAM or monotonic change. New session remains LIVE, next capture pending.
+  Sole current controller: `research/polaris/retest-20261203/desktop-runtime.py`;
+  boot record: same directory `desktop-session-0001/boot.json`. Preserve exact
+  controller/protocol hashes; use its native-drain+atomic exit for return.
 
 ## Prior handoff, 2026-10-27 (Asia/Shanghai)
 
