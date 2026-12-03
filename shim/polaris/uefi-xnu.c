@@ -700,7 +700,7 @@ static void mss_memory_gop_evidence(void)
             pwtg_line(r,12,"DELTA PA",(uint32_t)(delta.physical>>32),(uint32_t)delta.physical);
             pwtg_line(r,13,"DELTA ATTR0",(uint32_t)(delta.attributes[0]>>32),(uint32_t)delta.attributes[0]);
             pwtg_line(r,14,"DELTA ATTR1",(uint32_t)(delta.attributes[1]>>32),(uint32_t)delta.attributes[1]);
-            pwtg_line(r,15,"DELTA IX BYTE",(delta.index[0]<<16)|delta.index[1],delta.byte_offset);
+            pwtg_line(r,15,"DELTA BYTES",(uint32_t)(delta.bytes>>32),(uint32_t)delta.bytes);
         }
         (void)pwtg_draw(r);early_wifi_gop_raw();return;
     }

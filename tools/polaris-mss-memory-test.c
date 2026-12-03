@@ -162,9 +162,17 @@ int PMMN_TEST_ENTRY(int argc,char**argv)
     for(unsigned stride=40;stride<=48;stride+=8){
         mss_setup(0,0,stride);CHECK(mss_run());
         CHECK(mss->complete&&!mss->unknown&&mss_calls==7&&mss_maps==4&&mss_allocs==3);
+#if defined(EFI_XNU_MSS_MODEM_NORMAL_NC) && EFI_XNU_MSS_MODEM_NORMAL_NC
+        CHECK(mss->memory.claim[0].requested==0xf8200000&&mss->memory.claim[0].bytes==0x7800000);
+        CHECK(mss->memory.claim[1].requested==0xffafe000&&mss->memory.claim[1].bytes==0x100000);
+        CHECK(mss->memory.claim[2].requested==0xffafb000);
+        CHECK(!pmme_allowed(&mss->memory,0,0xf8300000));
+#else
         CHECK(mss->memory.claim[0].requested==0xf8300000&&mss->memory.claim[0].bytes==0x7800000);
         CHECK(mss->memory.claim[1].requested==0xf8200000&&mss->memory.claim[1].bytes==0x100000);
-        CHECK(mss->memory.claim[2].requested==0xffbfb000&&mss->memory.claim[2].bytes==0x3000&&mss->memory.claim[2].exposed_bytes==8412);
+        CHECK(mss->memory.claim[2].requested==0xffbfb000);
+#endif
+        CHECK(mss->memory.claim[2].bytes==0x3000&&mss->memory.claim[2].exposed_bytes==8412);
         CHECK(at_calls==1026); /* Only old producer ATs; MSS target pages NOT touched. */
         CHECK(!mss_run()&&mss_calls==7);
     }

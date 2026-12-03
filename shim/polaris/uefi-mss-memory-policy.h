@@ -32,9 +32,18 @@ static inline struct pwmc_range pmme_exclusion(const struct pmme_memory*r,unsign
     if(n<4)return r->input.retained[n-2];n-=4;
     return n<PMME_CLAIMS?(struct pwmc_range){r->claim[n].requested,r->claim[n].bytes}:(struct pwmc_range){0};
 }
+/* Own ArmCpuDxe splits a block by allocating a BootServicesData page. For
+ * NormalNC, keep both ends on 2MiB boundaries to avoid two partial L2 blocks.
+ * This is stricter than the vendor's 1MiB minimum; map-delta checks remain
+ * exact and still refuse any firmware allocation that actually occurs. */
+#if defined(EFI_XNU_MSS_MODEM_NORMAL_NC) && EFI_XNU_MSS_MODEM_NORMAL_NC
+#define PMME_MODEM_ALIGNMENT UINT64_C(0x200000)
+#else
+#define PMME_MODEM_ALIGNMENT UINT64_C(0x100000)
+#endif
 static inline int pmme_allowed(const struct pmme_memory*r,unsigned kind,uint64_t base)
 {
-    uint64_t bytes=pmme_bytes(r,kind),alignment=kind==0?0x100000:4096;
+    uint64_t bytes=pmme_bytes(r,kind),alignment=kind==0?PMME_MODEM_ALIGNMENT:4096;
     if(!bytes||(base&(alignment-1))||base<0x80000000||base>UINT64_C(0x100000000)-bytes)return 0;
     for(unsigned k=0;k<pmme_exclusion_count(kind);k++){
         struct pwmc_range x=pmme_exclusion(r,k);
@@ -43,7 +52,7 @@ static inline int pmme_allowed(const struct pmme_memory*r,unsigned kind,uint64_t
 }
 static inline int pmme_select(const struct pmme_memory*r,const struct pwea_map*m,unsigned kind,uint64_t*out)
 {
-    struct polaris_efi_memory checked;uint64_t bytes=pmme_bytes(r,kind),alignment=kind==0?0x100000:4096,best=0;
+    struct polaris_efi_memory checked;uint64_t bytes=pmme_bytes(r,kind),alignment=kind==0?PMME_MODEM_ALIGNMENT:4096,best=0;
     if(!out||!bytes||!m->map.valid||!polaris_efi_memory_check(m->data,m->map.bytes,PGCD_MAP_CAP,m->map.stride,&checked))return 0;
     for(uint64_t at=0;at<m->map.bytes;at+=m->map.stride){
         const struct efi_memory*d=(const void*)(m->data+at);

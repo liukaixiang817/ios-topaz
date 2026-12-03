@@ -2199,6 +2199,7 @@ def main():
             wifi_CPU0_resources_firmware_RAM_log_capacity=11534336)
     if a.mss_memory:
         manifest.update(mss_memory=True,mss_memory_default_OFF=True,
+            mss_memory_modem_alignment=0x200000 if a.mss_modem_normal_nc else 0x100000,
             mss_memory_backing_bytes=[0x7800000,0x100000,0x3000],mss_metadata_bytes=8412,
             mss_memory_raw_format='MSS_MEMORY_RAW_V1',mss_memory_raw_bytes=58240,mss_memory_retained_no_free=True,
             mss_memory_preboot_current_map_revalidation=True,mss_memory_target_access=False,

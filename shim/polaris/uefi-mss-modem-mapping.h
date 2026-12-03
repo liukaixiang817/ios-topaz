@@ -196,7 +196,7 @@ static inline int pmnc_run(struct pmnc_result*r,const struct pwea_native*e,const
 /* Explain a refused comparison using ONLY the two saved maps. This does not
  * authorize a delta or call firmware, translate, or access a described page. */
 struct pmnc_map_delta {
-    uint64_t physical,attributes[2];
+    uint64_t physical,bytes,attributes[2];
     uint32_t reason,direction,type[2],index[2],byte_offset;
 };
 static inline void pmnc_map_diagnostic(const struct pwea_map*before,const struct pwea_map*after,
@@ -237,7 +237,8 @@ static inline void pmnc_map_diagnostic(const struct pwea_map*before,const struct
                     if(a->data[at+k]!=b->data[(uint64_t)other*stride+k]){why=7;byte=k;break;}
                 }
                 if(why){
-                    out->reason=why;out->direction=direction;out->physical=cursor;out->byte_offset=byte;
+                    out->reason=why;out->direction=direction;out->physical=cursor;
+                    out->bytes=next>cursor?next-cursor:0;out->byte_offset=byte;
                     out->type[direction]=d->type;out->attributes[direction]=d->attributes;
                     out->index[direction]=(unsigned)(at/stride);
                     if(found==1){out->type[1-direction]=match->type;out->attributes[1-direction]=match->attributes;

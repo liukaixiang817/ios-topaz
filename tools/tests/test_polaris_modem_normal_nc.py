@@ -43,7 +43,7 @@ int main(void){
  assert(!d.reason&&pmnc_maps(&a,&b,0xf8000000));
  /* A setter's extra page-table allocation must remain refused and visible. */
  ((struct efi_memory*)b.data)->type=4;d=diagnose(&a,&b);
- assert(d.reason==3&&!d.direction&&d.physical==0x80000000&&d.type[0]==7&&d.type[1]==4);
+ assert(d.reason==3&&!d.direction&&d.physical==0x80000000&&d.bytes==4096&&d.type[0]==7&&d.type[1]==4);
  assert(!pmnc_maps(&a,&b,0xf8000000));
  for(unsigned index=0;index<3;index++)for(unsigned bit=0;bit<64;bit++){
   b=a;struct efi_memory*m=(void*)(b.data+index*48);m->attributes^=UINT64_C(1)<<bit;

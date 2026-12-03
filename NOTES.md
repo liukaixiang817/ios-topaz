@@ -124,6 +124,51 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   Fresh local firmware-native-map-delta-0001 built/original81+codec verified;
   actual-object qualification in progress; NOT SENT. Determine actual delta
   before changing any capability/ownership admission policy.
+- Third fresh local image dcd18b9504ec9f67a0ada8dbe1a82735a64377c055d1f46e03d6cb306eaa5a83
+  (source65b31b3) sent ONCE01:34:24.915Z. Photo confirms error6/calls5,
+  preAT30720/postAT0, GCD8->2 and saved-map type7->4 at0x170180000,
+  attributes0xf unchanged, indices52/53. Extra firmware allocation is a
+  hypothesis; its extent/purpose is not identified by this photo. No payload
+  or nativeACK. User returned FASTBOOT; matching host wait terminated with
+  SIGTERM01:36:08Z, then actual selected Polaris FASTBOOT verified. This
+  was an ended wait, not a210s timeout. Image/nonce SPENT. Photo, outcome,
+  source-used snapshot and wait termination receipt retained privately.
+- Own ArmCpuDxe311318e64550b590592a1c2914ec5c0d382340459e5d342b746d4981e8ec48e0
+  protocol RVA53d8+38 points to2324; setter calls1fc8 at2444. Splitting an
+  existing block calls1278 at2270, which calls original AllocatePages with
+  type4/pages1 at12ac, then writes512 table entries at2290..22a8. This is
+  direct own-binary evidence that setting cache attributes CAN change the
+  EFI allocation map; it does not prove the photographed page's live use.
+  Current f8100000/120MiB has two partial2MiB edge blocks. Prepare a LOCAL
+  candidate with2MiB Modem alignment only under NormalNC, stricter than
+  own firmware's1MiB minimum. Strict saved-map equality and all GCD/AT
+  checks unchanged. Add first differing interval length to terminal GOP.
+  If firmware still allocates another table/descriptor/pool page, refuse
+  and report its extent; no arbitrary7->4 allowance. No new CI run.
+- User additionally requests deleting obsolete files/images to save disk.
+  Keep verified desktop baseline, master root, partition backups, current
+  build inputs and essential test evidence. After current qualification,
+  remove spent disposable images/intermediates and duplicate payloads that
+  are not referenced by the new frozen trial; retain deletion manifest and
+  hashes. Never materialize iCloud placeholders for cleanup. Cleanup pending.
+- Final LOCAL alignment candidate imageb159ac39ae14dd169207923f2938d96dda950bd69bfd45fde3dbbbfaf84ed54b / driver10abd84f...
+  built/codec81 PASS. Actual ARM64 COFF/MachO/terminal closure/maxframe816B
+  PASS; featureOFF COFF(excepttimestamp) and MachO(allbytes) identical.
+  Initial inline-helper version caused a code-layout difference while OFF;
+  replaced with a compile-time constant BEFORE send, old unused build retained
+  as provenance then disposable large artifacts removed. No phone used it.
+  Final ASAN/UBSAN: MSS OFF7258/ON7260 checks, mapping2421915 checks PASS;
+  NC/OFF auth10889707checks/36scenarios EACH PASS. New allocation assertion
+  fails old1MiB selector and passes current2MiB. Six public tests PASS.
+  GOP saved-map diagnostic is a277/278-instruction COFF/MachO leaf with no
+  firmware/privileged calls. Ready for one fresh firmware-only boot, NOT SENT.
+- User-requested cleanup COMPLETE for current spent/unused work:33 files,
+  1185488345 logical bytes(~1.10GiB) deleted, including3 spent images,
+  duplicated payload/firmware blobs, failed unused variant and unpacked
+  packaging intermediates. All new-trial referenced evidence retained and
+  rehashed; baseline/master root/partition backups/current image and source
+  retained. Private per-file SHA manifests obsolete-cleanup-0001/0002.json
+  are inside firmware-native-modem-align2m-0001. No iCloud hydration/deletion.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.

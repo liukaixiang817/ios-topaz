@@ -3760,3 +3760,28 @@ Exact five own UTF8 source/text paths only under standing consentce8ce4fd,
 sensitive/private bytes excluded. Private authorized-source-push-0001.json
 SHA77901b21710bb407df13b4ca08a4bca9291af078835523ec85570bd3958fe5d3. This later handoff edits only
 NOTES/REFERENCE_REPOS; no repeated checks or new hardware/owner permission.
+
+
+## Own CPU cache mapping and Modem alignment (0190, 2026-12-03)
+
+The current phone's original ArmCpuDxe PE (GUID b8d9777e-d72a-451f-9bdb-bafb52a68415,
+SHA311318e64550b590592a1c2914ec5c0d382340459e5d342b746d4981e8ec48e0)
+has CPU protocol at RVA53d8, setter pointer +38 ->2324. Its setter calls the
+mapping routine1fc8 at2444; the existing-block split at2270 calls1278, which
+issues AllocatePages(AnyPages, BootServicesData,1) at12ac. The split fills512
+entries at2290..22a8. This proves that an original cache-attribute service may
+allocate page-table memory. It does not identify the live photographed page.
+Compare primary EDK2's equivalent block-splitting allocation:
+https://github.com/tianocore/edk2/blob/edk2-stable202411/ArmPkg/Library/ArmMmuLib/AArch64/ArmMmuLibCore.c
+The own binary is the actual implementation; newer upstream source is context.
+
+Fresh physical saved-map comparison rejects type7->4 at0x170180000, attributes
+still0xf, with GCD8->2 accepted and no post-NC AT traversal yet. The requested
+Modem bankf8100000/0x7800000 has two partial2MiB boundary blocks. Own firmware
+ELF checked by tools/polaris-mss-firmware.py requires1MiB alignment;2MiB is a
+strict subset. The new NormalNC-only selector requests2MiB alignment to avoid
+these partial block splits, while preserving all current-map/DT/owner
+exclusions and the exact bidirectional map validator. Other firmware metadata
+or larger block splits may still allocate; any observed delta still refuses.
+A first-difference byte length is now shown. This is a local-build hypothesis
+test, not proof of NormalNC translations, MSS READY or network operation.

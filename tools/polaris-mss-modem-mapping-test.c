@@ -4,8 +4,8 @@
 #define PMMN_TEST_ENTRY unused_mss_memory_suite
 #define PMMN_TEST_IMAGE_BYTES 0xc0000
 #define POLARIS_WIFI_SCALAR_SHA256_FAST 1
-#include "polaris-mss-memory-test.c"
 #define EFI_XNU_MSS_MODEM_NORMAL_NC 1
+#include "polaris-mss-memory-test.c"
 #define EFI_XNU_WIFI_NATIVE_FAULT_HOLD 1
 #define EFI_XNU_WIFI_FIRMWARE_DIAGNOSTIC_ONLY 1
 #define EFI_XNU_WIFI_AUTH_METADATA_CHECKPOINT 10
