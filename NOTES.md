@@ -295,6 +295,20 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   No WLAN READY/scan/network result. User photo-return workflow followed and
   actualselectedFASTBOOT confirmed. Current image/snapshots/photo/logs retained,
   nonce SPENT. Continue own-source/reference comparison and saved lock evidence.
+- LOCAL SMEM lock diagnostic qualified, NOT SENT yet: image
+  3f4d8d7d51216a0e0f7b6466ea110fe33f2c9aad2118a4bb98dccc8f5cc52b1c,
+  driverf719bd5c76d1da5b63eb11db51bfc14f8fb7281f1aad0b1940e4ee2029b50222.
+  Only adds saved lock flags/value/IO error/translation/GCD/age terminal rows;
+  no lock operation, hardware call, timeout or validation change. Twelve
+  targeted public tests PASS (2635 projection cases); actual ARM64 COFF/MachO
+  GOP has only the three existing display callees, terminal closure/maxframe816B
+  PASS, diagnosticOFF objects identical. Reuse unchanged19-scenario RMTFS
+  qualification instead of rerunning it. Original81/codec PASS. No new CI.
+  Own DT confirms ipc-spinlock-sfpb0x1f40000/0x8000/eight locks; own vendor
+  msm_remote_spinlock.c confirms0x1000 stride, APPS token1 and write/barrier/read
+  acquisition. Fajita reference uses lock3/0x1f43000, token1 and bounded retry.
+  Only necessary15913B own vendor source hydrated; lock/address/owner agree,
+  but the current exact failure is still unproven. Fresh one-use boot next.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.

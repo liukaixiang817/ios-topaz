@@ -1750,6 +1750,35 @@ static void wifi_native_rmtfs_diagnostic_lines(struct pwtg_result*r,const struct
     pwtg_line(r,14,"AUTH DONE ERROR",s->auth.complete,s->auth.error);
     pwtg_line(r,15,"OWNER ERR HELD",s->owner.error,s->owner.held);
 }
+/* Same terminal-only saved-state projection for the next SMEM lock stage.
+ * Never read a lock register, source pointer, provider or clock from GOP. */
+static void wifi_native_smem_lock_diagnostic_lines(struct pwtg_result*r,const struct pwns_parent*s)
+{
+    if(s->phase!=PWNS_LOCK&&s->phase!=PWNS_UNLOCK)return;
+    const struct pmsl_lock*l=&s->lock;
+    unsigned valid=l->events>0&&l->events<=PMSL_RECORDS,k=valid?l->events-1:0;
+    const struct pmsl_delivery*d=valid?&l->record[k]:0;
+    const struct pmni_result*n=d?&d->native:0;
+    uint64_t at=n?n->command.address:0;
+    uint64_t age=d&&n&&n->attempted&&d->opening.ticks&&n->before.ticks>=d->opening.ticks?n->before.ticks-d->opening.ticks:UINT64_MAX;
+    uint64_t read=n?n->AT.read_par:0,write=n?n->AT.write_par:0;
+    pwtg_line(r,0,"SMEM LOCK HOLD",l->error,s->phase);
+    pwtg_line(r,1,"LOCK FLAGS BUSY",l->attempted|(l->unknown<<8)|(l->held<<16)|(l->released<<24),l->busy);
+    pwtg_line(r,2,"EVENT PENDING",l->events,l->pending);
+    pwtg_line(r,3,"FIRST TOKEN",valid?l->record[0].native.value:0,valid&&l->events>=4?l->record[3].native.value:0);
+    pwtg_line(r,4,"IO ERR KIND",n?n->error:0,n?n->command.kind:0);
+    pwtg_line(r,5,"IO ISS RET",n?n->issued:0,n?n->returned:0);
+    pwtg_line(r,6,"IO FLAGS VALUE",n?(n->attempted|(n->unknown<<8)|(n->complete<<16)):0,n?n->value:0);
+    pwtg_line(r,7,"IO ADDRESS",(uint32_t)(at>>32),(uint32_t)at);
+    pwtg_line(r,8,"PRE IO AGE",(uint32_t)(age>>32),(uint32_t)age);
+    pwtg_line(r,9,"AT READ PAR",(uint32_t)(read>>32),(uint32_t)read);
+    pwtg_line(r,10,"AT WRITE PAR",(uint32_t)(write>>32),(uint32_t)write);
+    pwtg_line(r,11,"GCD TARGETS",d?d->target[0].complete:0,d?d->target[1].complete:0);
+    pwtg_line(r,12,"GCD INDICES",d?d->target[0].index:0,d?d->target[1].index:0);
+    pwtg_line(r,13,"SMEM DONE ERR",s->smem.complete,s->smem.error);
+    pwtg_line(r,14,"RMTFS DONE ERR",s->rmtfs.complete,s->rmtfs.error);
+    pwtg_line(r,15,"OWNER ERR HELD",s->owner.error,s->owner.held);
+}
 #endif
 static void wifi_native_startup_gop_evidence(void)
 {
@@ -2167,6 +2196,7 @@ static void wifi_native_startup_gop_evidence(void)
 #if EFI_XNU_WIFI_FIRMWARE_DIAGNOSTIC_ONLY && EFI_XNU_WIFI_AUTH_METADATA_CHECKPOINT == 10
 #if EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS
     wifi_native_rmtfs_diagnostic_lines(r,s);
+    wifi_native_smem_lock_diagnostic_lines(r,s);
 #endif
     /* The original parent has run without a mid-load hold. Only a second
      * successful READY turn can produce this marker; failure keeps the
