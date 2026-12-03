@@ -283,6 +283,18 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   Builder/image/boot helper bind the explicit defaultOFF flag and manifest
   full_transaction_boundaries policy. All full pmsn_current code and transaction
   engine unchanged; historical QEMU not rerun. Fresh freeze/send next.
+- PHYSICAL control-validation SUCCESS for RMTFS; source7785291 and prior
+  b98871a COMMITTED/PUSHED. Imaged3dfc313... sentONCE02:38:23.462300Z;
+  USB02:38:31.603836Z; full100573184B payload/nativeACK/hostexit0 at
+  02:40:21.396193Z. Exact sealed NormalNC30720pages again PASS.
+  Photo48178B9D shows nativephase5,parenterror4,parentphase0x17=23/PWNS_LOCK,
+  OWNERerror0/phase2/held1, BOOT/AUTH/SMEM/RMTFS errors all0. By current parent
+  transition code, RMTFS grant+final full validation and SMEM capture completed;
+  NEXT failed pmsl_acquire. Exact lock failure cause is NOT visible yet.
+  New RMTFS duration is not displayed; do not infer a measured latency.
+  No WLAN READY/scan/network result. User photo-return workflow followed and
+  actualselectedFASTBOOT confirmed. Current image/snapshots/photo/logs retained,
+  nonce SPENT. Continue own-source/reference comparison and saved lock evidence.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
