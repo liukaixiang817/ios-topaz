@@ -37,6 +37,29 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   reports no persistent corruption and normal touch. No measured FPS claim.
   Phone remains LIVE in desktop-session-0001; use its exact controller native
   drain/atomic exit before the next temporary trial. No new image sent yet.
+- Desktop session CLOSED cleanly for the user-authorized USB root backup:
+  native RAM drain phase3/error0/cap0x80000003, strict WLED restoration,
+  atomic-exit receipt and actual FASTBOOT all pass. New backup image locally
+  repacks the pinned63MB RAM recovery: ONLY watchdog loop60->360 ticks
+  (300->1800s), kernel/init/all other CPIO entries unchanged and boot ID rebuilt.
+  Image0ea5ba822b37565aeb960a965079a07c7d22c19ee687145b052ae4eddbf72b8c.
+  `usb-root-backup.py` is LIVE copying16GiB over USB at~40MB/s, blockRO and
+  ro,noload mount verified, root inode/generation/full142extents match current
+  audit. Do not operate on this phone until that controller completes.
+- Local source is now `~/Library/Application Support/ios-topaz-local/source/ios-topaz`
+  at5cdf1b0 (published with50a2640). Reused1270 local source files; only77 missing
+  source files/709695B materialized. Original mirrored checkout/unowned hunk
+  untouched except the explicitly owned new source edits below. Future local
+  commits/builds use this full local checkout; original source patches mirrored.
+- Wi-Fi fix IN WORK: `pmnc_maps` wrongly required GetMemoryMap Attribute8->2.
+  UEFI7.2.3 says this reports capabilities, not necessarily current settings.
+  Preserve attributes across the whole map; still require own GCD active8->2,
+  actual pre/post30720-page AT traversal, exact target/ranges and native seals.
+  New split/merge/unchanged-map and every-bit capability-change regressions
+  FAIL old code and PASS new; all4 public mapping tests pass. Actual producer
+  compiled locally with ASAN/UBSAN:2421915checks PASS. No new physical Wi-Fi
+  result yet; the old normal-NC failure cause remains unproven.
+  Full test artifacts under local `build/wifi-20261203/mapping-capabilities-0001`.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.

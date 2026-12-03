@@ -41,7 +41,7 @@ int main(void){
 }
 ''')
 
-    def test_complete_map_splits_only_exact_bank_attribute_changes(self):
+    def test_complete_maps_preserve_capabilities_even_when_gcd_cache_mode_changes(self):
         header = HEADER.read_text()
         funcs = function(header, 'static inline int pmnc_map_direction(')+function(header, 'static inline int pmnc_maps(')
         execute('#include "'+str(ROOT/'shim/polaris/uefi-memory.h')+'"\n'+r'''
@@ -51,21 +51,29 @@ int main(void){
 #define PMNC_BYTES UINT64_C(0x7800000)
 struct pwea_map {struct {uint64_t bytes,stride,key,status;unsigned valid,version;}map;uint8_t data[8192];};
 ''' + funcs + r'''
-static void emit(struct pwea_map*m,unsigned index,unsigned type,uint64_t base,uint64_t bytes,unsigned attr){
+static void emit(struct pwea_map*m,unsigned index,unsigned type,uint64_t base,uint64_t bytes,uint64_t attr){
  struct efi_memory d={.type=type,.physical=base,.pages=bytes/4096,.attributes=attr};
  memcpy(m->data+index*m->map.stride,&d,40);if(m->map.stride==48)memset(m->data+index*48+40,0x5a,8);
 }
 int main(void){
- for(unsigned stride=40;stride<=48;stride+=8){
+ const uint64_t capabilities[]={8,15,UINT64_C(0x000000000002000f)};
+ for(unsigned stride=40;stride<=48;stride+=8)for(unsigned c=0;c<3;c++){
+  uint64_t attr=capabilities[c];
   struct pwea_map a={.map={.bytes=2*stride,.stride=stride,.key=1,.valid=1,.version=1}},b=a;
   uint64_t base=0xf8000000;b.map.bytes=4*stride;b.map.key=2;
-  emit(&a,0,2,base-4096,PMNC_BYTES+8192,8);emit(&a,1,3,0x180000000,4096,8);
-  emit(&b,0,2,base-4096,4096,8);emit(&b,1,2,base,PMNC_BYTES,2);
-  emit(&b,2,2,base+PMNC_BYTES,4096,8);emit(&b,3,3,0x180000000,4096,8);
-  assert(pmnc_maps(&a,&b,base));
+  emit(&a,0,2,base-4096,PMNC_BYTES+8192,attr);emit(&a,1,3,0x180000000,4096,8);
+  emit(&b,0,2,base-4096,4096,attr);emit(&b,1,2,base,PMNC_BYTES,attr);
+  emit(&b,2,2,base+PMNC_BYTES,4096,attr);emit(&b,3,3,0x180000000,4096,8);
+  assert(pmnc_maps(&a,&b,base)&&pmnc_maps(&a,&a,base)&&pmnc_maps(&b,&a,base));
+  /* GetMemoryMap reports capability bits, independently of the GCD's active
+   * WB -> WC setting. Every capability mutation anywhere remains a refusal. */
+  for(unsigned index=0;index<4;index++)for(unsigned bit=0;bit<64;bit++){
+   struct pwea_map bad=b;struct efi_memory*d=(void*)(bad.data+index*stride);
+   d->attributes^=UINT64_C(1)<<bit;assert(!pmnc_maps(&a,&bad,base));
+  }
   for(unsigned fault=0;fault<12;fault++){
    struct pwea_map bad=b;struct efi_memory*d=(void*)(bad.data+stride);
-   if(fault==0)d->attributes=8;if(fault==1)d->type=7;if(fault==2)d->virtual_address=base;
+   if(fault==0)d->attributes=2;if(fault==1)d->type=7;if(fault==2)d->virtual_address=base;
    if(fault==3)d->physical+=4096;if(fault==4)d->pages--;
    if(fault==5)((struct efi_memory*)bad.data)->attributes=2;
    if(fault==6)((struct efi_memory*)(bad.data+3*stride))->attributes=2;
@@ -74,7 +82,7 @@ int main(void){
    assert(!pmnc_maps(&a,&bad,base));
   }
   if(stride==48){b.data[40]^=1;assert(!pmnc_maps(&a,&b,base));}
-  assert(!pmnc_maps(&a,&a,base)&&!pmnc_maps(&a,&b,base+4096));
+  assert(!pmnc_maps(&a,&b,base+4096));
  }
  return 0;
 }

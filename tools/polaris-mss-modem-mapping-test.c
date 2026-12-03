@@ -66,7 +66,9 @@ static efi_status pmnc_service(struct pmnc_result*r,unsigned index)
         struct pwea_map*m=&r->map[index/4];CHECK(nc_maps++==index/4);
         memcpy(m->data,mss->memory.map[3].data,mss->memory.map[3].map.bytes);
         for(unsigned at=0;at<mss->memory.map[3].map.bytes;at+=mss_stride){
-            struct efi_memory*d=(void*)(m->data+at);if(d->physical==r->base)d->attributes=index==4?2:8;
+            /* EFI memory-map attributes describe capabilities; changing the
+             * GCD's active cache setting does not turn this field into WC. */
+            struct efi_memory*d=(void*)(m->data+at);if(d->physical==r->base)d->attributes=15;
         }
         m->map.bytes=mss->memory.map[3].map.bytes;m->map.stride=mss_stride;m->map.key=100+index;m->map.version=1;
     }else if(index==2){CHECK(!nc_set++&&!nc_mapped&&r->translated[0]==30720);nc_mapped=1;}
@@ -87,6 +89,12 @@ static efi_status pmnc_service(struct pmnc_result*r,unsigned index)
         if(nc_fault==25&&index==4)r->map[1].map.bytes=8193;
         if(nc_fault==26&&index==4)r->map[1].map.key=0;
         if(nc_fault==27&&index==3)r->descriptor[1].image_handle=1;
+        if(nc_fault==32&&index==4){
+            for(uint64_t at=0;at<r->map[1].map.bytes;at+=r->map[1].map.stride){
+                struct efi_memory*d=(void*)(r->map[1].data+at);
+                if(d->physical==r->base)d->attributes=2;
+            }
+        }
     }
     return 0;
 }
@@ -120,7 +128,7 @@ int main(int argc,char**argv)
         nc_setup(fault_kind,call,48);CHECK(!nc_run()&&nc->unknown&&!nc->complete&&nc_calls==call);
         unsigned before=nc_calls,at=nc_at;CHECK(!nc_run()&&nc_calls==before&&nc_at==at);nc_canaries();
     }
-    unsigned special[][2]={{7,2},{8,4},{9,5},{25,5},{26,5},{27,4}};
+    unsigned special[][2]={{7,2},{8,4},{9,5},{25,5},{26,5},{27,4},{32,5}};
     for(unsigned k=0;k<sizeof(special)/sizeof(special[0]);k++){
         nc_setup(special[k][0],special[k][1],48);CHECK(!nc_run()&&nc->unknown&&!nc->complete);nc_canaries();
     }

@@ -14,6 +14,37 @@ their build/setup scripts or prebuilts has been executed.
 | [User-supplied UniXNU](https://github.com/UniXNU/UniXNU) | `research/reference-repos/unixnu-audit` (selected pinned source audit, not a full clone) | `40d21cc65171c3a24faa130a2a8e899f85790485` |
 | [User-supplied Mi 8 port](https://github.com/youzjuzi/dipper-xnu) | `research/reference-repos/dipper-xnu` (shallow source reference) | `e930c26c4303283d7f2f5fc87479946d46409783` |
 
+## Current 2026-12-03 Wi-Fi source review
+
+User explicitly prioritizes native Wi-Fi and supplies the following current
+SDM845 references. Selected source audits only, no foreign firmware/prebuilts:
+
+- `kiwiiiii-eth/hakios-fajita` e5596df1e4d14cecb7f96192f17084e1b77c1692;
+  its driver repository `kiwiiiii-eth/hakios-xnu-kernel` branch fajita,
+  0ad6e6e2a97b707865a5fbf96f21388d1c179971. Review `hakios.mpss845.c`
+  metadata/image stages and `hakios.wifi10.c`: private NC mapping per firmware
+  bank, no QDSP6SS reads after metadata ownership, GLINK478/479 and actual WLFW
+  discovery, ath10k transport and native Apple80211 registration. Their phone's
+  reported networking does not establish Polaris networking.
+- `youzjuzi/dipper-xnu` 5fcd75220a6bec12f55e2c8284f4d0854c73c24c:
+  README, current validation/development docs and hackios-kernel.patch cover
+  WCN3990 ath10k/LinuxKPI, DMA barriers and native WLAN integration. Their
+  modem reset/long-term stability caveats remain relevant comparisons.
+- Required local HackiOS kernel `xnuloader/loader.c` and userland README
+  consulted again. No reference build/install script executed.
+- Own live.dts SHAebdff5c2... again matches original capture; MSS node
+  5570..5611 binds the own resources. Own peripheral-loader.c SHA c9e09f19...
+  uses dma_remap for firmware CPU mappings; pinned own noncoherent vendor
+  correspondence remains distinct from a measurement of running Android.
+- Concrete initial fix is an EFI map capability/active-setting distinction,
+  consistent with UEFI2.10 section7.2.3. It preserves the full capability map,
+  verifies GCD8->2 and actual AT NormalNC independently. Current4 regression
+  tests and2421915 actual producer checks pass; physical result pending.
+
+Selected references are cached both in ignored research/reference-repos audit
+folders and the non-iCloud `~/Library/Application Support/ios-topaz-local/`
+reference-audits directory. Keep new builds and necessary dependencies local.
+
 Own modem-bank NormalNC profile qualified/defaultOFF/incomingUEFI only.
 Current ownDT+ancestors/pinned noncoherent dma_remap/Core DS setter actualPE
 checked;local HackiOS kernel freshmap and userland scope reviewed,no foreign

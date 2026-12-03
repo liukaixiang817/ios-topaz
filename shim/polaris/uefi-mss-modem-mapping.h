@@ -35,10 +35,12 @@ static inline int pmnc_translation(const struct pwmc_translation*t,uint64_t page
         t->read_issued==1&&t->read_returned==1&&t->write_issued==1&&t->write_returned==1&&
         t->saved==t->restored&&t->read_par==(par|page)&&t->write_par==t->read_par;
 }
-/* Compare complete maps in both directions, allowing descriptor splits only.
- * Inside this exact allocation the sole change is WB8->WC2. No new range,
- * allocation/type/VA/extension-byte change is admitted anywhere. */
-static inline int pmnc_map_direction(const struct pwea_map*a,const struct pwea_map*b,uint64_t base,unsigned reverse)
+/* GetMemoryMap's Attribute describes capabilities, not necessarily active
+ * cache settings (UEFI 2.10, 7.2.3). Preserve it in the entire map, including
+ * this bank; the separate GCD descriptor and both AT traversals establish
+ * the actual WB -> NormalNC change. Only equivalent descriptor splits are
+ * permitted: no range/type/VA/capability/extension-byte change anywhere. */
+static inline int pmnc_map_direction(const struct pwea_map*a,const struct pwea_map*b,uint64_t base)
 {
     unsigned stride=(unsigned)a->map.stride;
     for(uint64_t at=0;at<a->map.bytes;at+=stride){
@@ -51,8 +53,7 @@ static inline int pmnc_map_direction(const struct pwea_map*a,const struct pwea_m
                 if(cursor<base&&base<next)next=base;if(cursor<base+PMNC_BYTES&&base+PMNC_BYTES<next)next=base+PMNC_BYTES;
                 unsigned inside=cursor>=base&&cursor<base+PMNC_BYTES;
                 if(d->type!=e->type||d->virtual_address||e->virtual_address||
-                   (inside&&(d->type!=2||d->attributes!=(reverse?2u:8u)||e->attributes!=(reverse?8u:2u)))||
-                   (!inside&&d->attributes!=e->attributes))return 0;
+                   (inside&&d->type!=2)||d->attributes!=e->attributes)return 0;
                 for(unsigned k=4;k<stride;k++){
                     if(k>=8&&k<24)continue;if(k>=24&&k<40)continue;
                     if(a->data[at+k]!=b->data[bt+k])return 0;
@@ -72,7 +73,7 @@ static inline int pmnc_maps(const struct pwea_map*a,const struct pwea_map*b,uint
         polaris_efi_memory_check(b->data,b->map.bytes,PGCD_MAP_CAP,b->map.stride,&checked)&&
         polaris_efi_range_owned(a->data,a->map.bytes,a->map.stride,base,PMNC_BYTES,2)&&
         polaris_efi_range_owned(b->data,b->map.bytes,b->map.stride,base,PMNC_BYTES,2)&&
-        pmnc_map_direction(a,b,base,0)&&pmnc_map_direction(b,a,base,1);
+        pmnc_map_direction(a,b,base)&&pmnc_map_direction(b,a,base);
 }
 static inline int pmnc_sources(const struct pmnc_result*r)
 {
