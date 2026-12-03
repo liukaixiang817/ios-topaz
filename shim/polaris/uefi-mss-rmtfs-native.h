@@ -10,6 +10,14 @@
 #ifndef EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS
 #define EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS 0
 #endif
+#if (EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION != 0 && EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION != 1) || (EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION && (!EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE || !EFI_XNU_WIFI_NATIVE_FAULT_HOLD))
+#error "RMTFS control validation requires the existing auth envelope and terminal native fault diagnostic"
+#endif
+#if EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION
+#define pmtf_step_auth_current pmsn_current_control
+#else
+#define pmtf_step_auth_current pmsn_current
+#endif
 #if (EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE != 0 && EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE != 1) || (EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE && !EFI_XNU_WIFI_NATIVE_FAULT_HOLD)
 #error "RMTFS authentication envelope requires the terminal native fault diagnostic"
 #endif
@@ -189,10 +197,10 @@ static inline int pmtf_step(struct pmtf_state*s)
 #if EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS
         if(!pgcd_equal(before,after,32)||!pgcd_equal(ob,oa,32)||!pmtf_live(s))return pmtf_fail(s,3);
         pmtf_timing_note(s,k,2,o->last);
-        if(!pmsn_current((void*)(uintptr_t)s->auth))return pmtf_fail(s,3);
+        if(!pmtf_step_auth_current((void*)(uintptr_t)s->auth))return pmtf_fail(s,3);
         pmtf_timing_note(s,k,3,o->last);q->after[k]=o->current;
 #else
-        if(!pgcd_equal(before,after,32)||!pgcd_equal(ob,oa,32)||!pmtf_live(s)||!pmsn_current((void*)(uintptr_t)s->auth))return pmtf_fail(s,3);q->after[k]=o->current;
+        if(!pgcd_equal(before,after,32)||!pgcd_equal(ob,oa,32)||!pmtf_live(s)||!pmtf_step_auth_current((void*)(uintptr_t)s->auth))return pmtf_fail(s,3);q->after[k]=o->current;
 #endif
 #if EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE
         int completed=pwmt_auth_complete(&q->transaction,&c,o->last,returned,c.operation==PWMT_SMC?&q->response[k]:0,c.operation==PWMT_SMC?0:&q->cache[k]);

@@ -254,6 +254,35 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   decoded/compressed packaging intermediates. Current image/objects/snapshots,
   frozen references, desktop baseline, master root and partition backups kept.
   Per-file SHA deletion manifest in firmware-native-rmtfs-timing-0001.
+- Human explicitly permits reducing validation to save time ("实在不行你就少
+  校验一点节约时间"). Following that direction, NEW defaultOFF
+  --wifi-rmtfs-control-validation keeps all owner/binding/auth-control/delivery
+  checks per issued step and defers only the10505856B copy-history hash to
+  existing full pmsn_current boundaries (before transaction, after all operations,
+  and pmtf_current). No deadline or descriptor/permission/range/call check changed.
+  Initial uncommitted returned-time-budget prototype was withdrawn; transaction
+  engine remains byte-identical SHA788cc057390062440ba623a5fe66a2d88c892b365872c3c708f1e645b3ec40d5.
+  Current LOCAL candidate firmware-native-rmtfs-control-0001 built, UNSENT;
+  ON/OFF full producer tests, injected copy/control/delivery corruption and
+  actual-object/defaultOFF qualification IN PROGRESS.
+- Host-only component profiling: actual copy record10505856B dominates ~90%
+  of pmsn_current; O2/general-register-only scalar alternative hashing gained
+  only~13% on this Mac (not a phone result), all complete hashes equal. No
+  alternative SHA implementation entered production. Private benchmark inputs/
+  outputs retained in timing-0001; no cloud/device download was needed.
+- Control-validation candidate fully qualified, NOT SENT yet: image
+  d3dfc3135bbb6ff004e929873b31bf64cb7aabfd2009f74d318df2926a438558,
+  driver41a82cb4d39367361c12ef4568a16b56fd079a58ff6595504b12daf837f469c3.
+  Actual featureOFF COFF(excepttimestamp)/MachO(allbytes) identical to prior
+  headers; actual current vectors/terminal closure/maxframe816B PASS.
+  Guarded ASAN/UBSAN ON27247017/OFF27247007checks,19scenarios each PASS;
+  eleven public regressions PASS. New injected copy-history mutation is
+  rejected at the final full boundary BEFORE RMTFS completion/publication;
+  delivery/control mutations still fail immediately; a pre-transaction copy
+  mutation permits0RMTFS secure rounds. Original timeout/no-retry tests pass.
+  Builder/image/boot helper bind the explicit defaultOFF flag and manifest
+  full_transaction_boundaries policy. All full pmsn_current code and transaction
+  engine unchanged; historical QEMU not rerun. Fresh freeze/send next.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.

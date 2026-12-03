@@ -14,6 +14,37 @@ def saved_timing_source():
 
 
 class RmtfsDiagnosticTests(unittest.TestCase):
+    def test_control_validation_is_explicit_and_keeps_full_boundaries(self):
+        text = (ROOT/'shim/polaris/uefi-mss-rmtfs-native.h').read_text()
+        start = text.index('#if (EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION')
+        guard = text[start:text.index('#if (EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE', start)]
+        for value, envelope, fault, accepted in [(0, 0, 0, True), (1, 1, 1, True),
+                (1, 0, 1, False), (1, 1, 0, False), (2, 1, 1, False), (-1, 1, 1, False)]:
+            result = subprocess.run(['/usr/bin/clang', '-E', '-x', 'c', '-'],
+                input=f'#define EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION {value}\n#define EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE {envelope}\n#define EFI_XNU_WIFI_NATIVE_FAULT_HOLD {fault}\n'+guard,
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode == 0, accepted)
+        auth = (ROOT/'shim/polaris/uefi-mss-auth-native.h').read_text()
+        full = function(auth, 'static inline int pmsn_current(')
+        control = function(auth, 'static inline int pmsn_current_control(')
+        removed = 'pweh_digest((const void*)(uintptr_t)s->copy,sizeof(struct pmlc_copy),hash);return pgcd_equal(hash,s->copy_digest,32)&&pmsn_live(s);'
+        self.assertIn(removed, full)
+        self.assertEqual(control, full.replace('pmsn_current(', 'pmsn_current_control(').replace(
+            'if(!pgcd_equal(hash,s->records_digest,32))return 0;\n    '+removed,
+            'return pgcd_equal(hash,s->records_digest,32)&&pmsn_live(s);'))
+        self.assertIn('!pmsn_current(a)', function(text, 'static inline int pmtf_begin('))
+        step = function(text, 'static inline int pmtf_step(')
+        self.assertIn('!pmsn_current((void*)(uintptr_t)s->auth)||!pwea_core_check', step)
+        self.assertIn('!pwea_core_check(h->input.early,&q->source[1],&h->map)||!pmsn_current', step)
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)
+            result = subprocess.run(['python3', str(ROOT/'tools/build-polaris-uefi-xnu.py'),
+                '--zig', str(p/'missing'), '--kernel', str(p/'kernel'), '--payload', str(p/'payload'),
+                '--output', str(p/'output'), '--wifi-rmtfs-control-validation'], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('requires --wifi-rmtfs-auth-envelope', result.stderr)
+            self.assertFalse((p/'output').exists())
+
     def test_saved_timing_only_copies_existing_values_and_bounds_spans(self):
         execute(r'''
 #include <assert.h>

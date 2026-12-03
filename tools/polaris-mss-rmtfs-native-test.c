@@ -47,7 +47,11 @@ static int pmtf_round(struct pwma_registers*r)
     r->x[0]=rmtfs_rounds<=rmtfs_continuations?1:0;for(unsigned n=1;n<7;n++)r->x[n]=r->x[0]?0x1234000+10*rmtfs_rounds+n:0;
     if(rmtfs_fault==3)return 0;if(rmtfs_fault==6)r->x[0]=UINT64_MAX;
     if(rmtfs_fault==7)owner_delay+=PWMT_TICKS+1;if(rmtfs_fault==8)rmtfs->base^=4096;
-    if(rmtfs_fault==9)owner->fp.q8_q15[0]^=1;if(rmtfs_fault==10)auth_owner->modem.phase^=1;return 1;
+    if(rmtfs_fault==9)owner->fp.q8_q15[0]^=1;if(rmtfs_fault==10)auth_owner->modem.phase^=1;
+    if(rmtfs_fault==11)auth_copy->page[0].words_returned^=1;
+    if(rmtfs_fault==12)auth_records[0].reserved^=1;
+    if(rmtfs_fault==13)auth_owner->copy_digest[0]^=1;
+    return 1;
 }
 static void rmtfs_setup(unsigned continuation,unsigned fault)
 {
@@ -104,11 +108,23 @@ int PMTF_TEST_ENTRY(int argc,char**argv)
     CHECK(!rmtfs_drive()&&rmtfs->unknown&&rmtfs->assignment.transaction.error==PWMT_TIME&&!rmtfs->complete);
     unsigned stopped=rmtfs_zeroes+rmtfs_rounds+rmtfs_caches;
     CHECK(!pmtf_step(rmtfs)&&stopped==rmtfs_zeroes+rmtfs_rounds+rmtfs_caches);
-    for(unsigned fault=1;fault<=10;fault++){
+    for(unsigned fault=1;fault<=13;fault++){
         rmtfs_setup(0,fault);CHECK(!rmtfs_drive()&&rmtfs->unknown&&!rmtfs->complete&&owner->held);
         if(fault==7)CHECK(rmtfs->assignment.transaction.error==PWMT_TIME); /*issued SMC >100ms*/
+        if(fault==11){
+#if EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION
+            CHECK(rmtfs->error==5&&rmtfs->assignment.transaction.complete==1&&rmtfs_caches==514);
+#else
+            CHECK(rmtfs->error==3&&rmtfs->assignment.transaction.complete==0&&rmtfs_caches==513);
+#endif
+            CHECK(!rmtfs->assignment.complete&&!rmtfs->service);
+        }
+        if(fault==12||fault==13)CHECK(rmtfs->error==3&&!rmtfs->assignment.complete&&!rmtfs->service);
         unsigned issued=rmtfs_zeroes+rmtfs_rounds+rmtfs_caches;CHECK(!pmtf_step(rmtfs)&&!pmtf_current(rmtfs)&&issued==rmtfs_zeroes+rmtfs_rounds+rmtfs_caches);
     }
+    /* Full copy-history check still precedes the first RMTFS secure grant. */
+    rmtfs_setup(0,0);auth_copy->page[0].words_returned^=1;
+    CHECK(!rmtfs_drive()&&rmtfs->error==2&&!rmtfs_rounds&&!rmtfs->assignment.transaction.events&&!rmtfs->complete&&!rmtfs->service);
     if(rmtfs_protected)CHECK(!mprotect(&rmtfs->assignment.page,host_page,PROT_READ|PROT_WRITE));
     free(rmtfs_shadow);auth_test_close();printf("PASS %u native continuous RMTFS checks, %u scenarios; software privileged leaves only\n",checks,rmtfs_scenarios);return 0;
 }

@@ -8,6 +8,9 @@
 #ifndef EFI_XNU_MSS_AUTH_NATIVE_AVAILABLE
 #define EFI_XNU_MSS_AUTH_NATIVE_AVAILABLE 0
 #endif
+#ifndef EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION
+#define EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION 0
+#endif
 #if EFI_XNU_MSS_AUTH_NATIVE_AVAILABLE
 #if !EFI_XNU_MSS_BOOT_NATIVE_AVAILABLE || !EFI_XNU_MSS_MODEM_COPY_AVAILABLE || !EFI_XNU_MSS_MODEM_IO_AVAILABLE
 #error Native MSS authentication requires native MBA, actual copy and typed modem IO
@@ -318,6 +321,20 @@ static inline int pmsn_finish(struct pmsn_state*s)
     pweh_digest(r,s->deliveries*sizeof(*r),s->records_digest);s->phase=PMSN_DONE;s->complete=1;
     pmsn_seal(s,s->digest,sizeof(s->digest),s->digest);return 1;
 }
+#if EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION
+/* RMTFS issued-step check only. Full pmsn_current remains mandatory before
+ * the transaction and after all returned operations, before publication.
+ * Keep current ownership/bindings, the entire auth-control seal and every
+ * delivery record. The immutable10MiB copy-history hash is deferred to those
+ * full boundary checks; no caller may use this as general auth admission. */
+static inline int pmsn_current_control(struct pmsn_state*s)
+{
+    if(!pmsn_bound(s)||s->complete!=1||s->phase!=PMSN_DONE||s->pending)return 0;uint8_t hash[32];
+    pmsn_seal(s,s->digest,sizeof(s->digest),hash);if(!pgcd_equal(hash,s->digest,32))return 0;
+    pweh_digest((const void*)(uintptr_t)s->records,s->deliveries*sizeof(struct pmsn_delivery),hash);
+    return pgcd_equal(hash,s->records_digest,32)&&pmsn_live(s);
+}
+#endif
 static inline int pmsn_current(struct pmsn_state*s)
 {
     if(!pmsn_bound(s)||s->complete!=1||s->phase!=PMSN_DONE||s->pending)return 0;uint8_t hash[32];

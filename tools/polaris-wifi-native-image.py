@@ -71,6 +71,7 @@ def main():
     marker=manifest.get('wifi_native_bootloader_marker',False)
     rmtfs_diagnostics=manifest.get('wifi_native_rmtfs_diagnostics',False)
     rmtfs_envelope=manifest.get('wifi_rmtfs_auth_envelope',False)
+    rmtfs_control=manifest.get('wifi_rmtfs_control_validation',False)
     copy_boundary=manifest.get('wifi_native_copy_boundary_trace',False)
     modem_nc=manifest.get('mss_modem_normal_nc',False)
     require(type(modem_nc) is bool and (not modem_nc or fault_hold),
@@ -85,6 +86,9 @@ def main():
             'RMTFS auth envelope must retain the issued-step limit in terminal scope')
     require(type(rmtfs_diagnostics) is bool and (not rmtfs_diagnostics or fault_hold),
             'RMTFS terminal diagnostics require the terminal native fault diagnostic')
+    require(type(rmtfs_control) is bool and (not rmtfs_control or (rmtfs_envelope and fault_hold)) and
+            manifest.get('rmtfs_copy_history_validation','full_every_step')==('full_transaction_boundaries' if rmtfs_control else 'full_every_step'),
+            'RMTFS control validation requires explicit full boundary checks')
     vendor_extents=manifest.get('wifi_vendor_segment_extents',False)
     require(type(vendor_extents) is bool and (not vendor_extents or fault_hold) and
             manifest.get('modem_copy_gap_pages_written',True) is (not vendor_extents) and
@@ -199,6 +203,8 @@ def main():
         wifi_vendor_segment_extents=vendor_extents,modem_copy_gap_pages_written=not vendor_extents,
         wifi_native_rmtfs_diagnostics=rmtfs_diagnostics,
         wifi_rmtfs_auth_envelope=rmtfs_envelope,
+        wifi_rmtfs_control_validation=rmtfs_control,
+        rmtfs_copy_history_validation='full_transaction_boundaries' if rmtfs_control else 'full_every_step',
         wifi_native_copy_boundary_trace=copy_boundary,
         mss_modem_normal_nc=modem_nc,
         modem_normal_nc_policy=manifest.get('modem_normal_nc_policy'),

@@ -72,6 +72,7 @@ def validate(review_path):
     marker=driver.get('wifi_native_bootloader_marker',False)
     rmtfs_diagnostics=driver.get('wifi_native_rmtfs_diagnostics',False)
     rmtfs_envelope=driver.get('wifi_rmtfs_auth_envelope',False)
+    rmtfs_control=driver.get('wifi_rmtfs_control_validation',False)
     copy_boundary=driver.get('wifi_native_copy_boundary_trace',False)
     modem_nc=driver.get('mss_modem_normal_nc',False)
     nc_config=[x for x in config if x.startswith('#define EFI_XNU_MSS_MODEM_NORMAL_NC')]
@@ -96,6 +97,14 @@ def validate(review_path):
                 data.get('rmtfs_issued_step_ticks',1920000)==1920000,
                 'RMTFS auth whole/issued-step policy mismatch')
     rmtfs_config=[x for x in config if x.startswith('#define EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS')]
+    control_config=[x for x in config if x.startswith('#define EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION')]
+    require(type(rmtfs_control) is bool and (not rmtfs_control or (rmtfs_envelope and fault_hold)) and
+            image.get('wifi_rmtfs_control_validation',False) is rmtfs_control and
+            control_config==(['#define EFI_XNU_WIFI_RMTFS_CONTROL_VALIDATION 1'] if rmtfs_control else []),
+            'RMTFS control validation compiler/image scope mismatch')
+    for data in (driver,image):
+        require(data.get('rmtfs_copy_history_validation','full_every_step')==('full_transaction_boundaries' if rmtfs_control else 'full_every_step'),
+                'RMTFS copy-history validation policy mismatch')
     require(type(rmtfs_diagnostics) is bool and (not rmtfs_diagnostics or fault_hold) and
             image.get('wifi_native_rmtfs_diagnostics',False) is rmtfs_diagnostics and
             rmtfs_config==(['#define EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS 1'] if rmtfs_diagnostics else []),
