@@ -238,6 +238,22 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   or original fallback, no state mutation. Old exact-seal qualification reused
   by unchanged function/layout/source identity; historical QEMU not rerun.
   NormalNC/current memory/payload/own firmware unchanged. Fresh freeze/send next.
+- PHYSICAL saved-timing trial cd98500 COMMITTED/PUSHED, image9a749d37...
+  sentONCE02:20:19.645137Z; USB02:20:27.785990Z; fullpayload/nativeACK;
+  hostexit0 at02:22:17.576168Z. Exact sealed NormalNC record again PASS.
+  Photo1ACB46C7 still first CLEAN/event1/TIME3/no RMTFS secure round,
+  AUTHdone1/error0. Three saved intervals0x372 /0x12fdd /0x290c64 sum exactly
+  to event0x2a3fb3: AT0.04594ms, seals+call4.05151ms, auth-current140.111875ms.
+  Thus auth-current validation dominates the measured issued interval; this
+  does NOT isolate its internal subfunctions or actual cache-leaf duration.
+  ActualselectedFASTBOOT verified after photo. Trial SPENT; records retained.
+  NEXT inspect/benchmark actual auth-current components and same-byte scalar
+  hashing locally before any change; preserve all bytes/guards/deadlines.
+- After timing capture, deleted another8 obsolete files/79064334logicalB:
+  two spent one-use test images, regenerated old disassemblies and current
+  decoded/compressed packaging intermediates. Current image/objects/snapshots,
+  frozen references, desktop baseline, master root and partition backups kept.
+  Per-file SHA deletion manifest in firmware-native-rmtfs-timing-0001.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
