@@ -1733,12 +1733,20 @@ static void wifi_native_rmtfs_diagnostic_lines(struct pwtg_result*r,const struct
     pwtg_line(r,8,"EVENT STEP AGE",(uint32_t)(step>>32),(uint32_t)step);
     pwtg_line(r,9,"EVENT OP RETURN",e?e->command.operation:0,e?(uint32_t)e->return_raw:0);
     pwtg_line(r,10,"EVENT ISS RET",e?e->issued:0,e?e->returned:0);
-    for(unsigned n=0;n<2;n++){
-        uint64_t x=valid?q->response[k].x[n]:0;
-        pwtg_line(r,11+n,n?"SMC X1":"SMC X0",(uint32_t)(x>>32),(uint32_t)x);
+    if(valid&&pmtf_timing.state==(uintptr_t)f&&pmtf_timing.event==k&&pmtf_timing.seen){
+        static const char*labels[]={"TICKS AT","TICKS SEAL CALL","TICKS AUTH CHECK"};
+        for(unsigned n=0;n<3;n++){
+            uint64_t ticks=pmtf_timing_span(f,k,n);
+            pwtg_line(r,11+n,labels[n],(uint32_t)(ticks>>32),(uint32_t)ticks);
+        }
+    }else{
+        for(unsigned n=0;n<2;n++){
+            uint64_t x=valid?q->response[k].x[n]:0;
+            pwtg_line(r,11+n,n?"SMC X1":"SMC X0",(uint32_t)(x>>32),(uint32_t)x);
+        }
+        pwtg_line(r,13,"CACHE ERR FLAGS",valid?q->cache[k].error:0,
+            valid?(q->cache[k].attempted|(q->cache[k].barrier_issued<<8)|(q->cache[k].barrier_returned<<16)|(q->cache[k].complete<<24)):0);
     }
-    pwtg_line(r,13,"CACHE ERR FLAGS",valid?q->cache[k].error:0,
-        valid?(q->cache[k].attempted|(q->cache[k].barrier_issued<<8)|(q->cache[k].barrier_returned<<16)|(q->cache[k].complete<<24)):0);
     pwtg_line(r,14,"AUTH DONE ERROR",s->auth.complete,s->auth.error);
     pwtg_line(r,15,"OWNER ERR HELD",s->owner.error,s->owner.held);
 }

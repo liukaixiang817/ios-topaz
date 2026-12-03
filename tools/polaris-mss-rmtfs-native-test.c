@@ -59,7 +59,25 @@ static void rmtfs_setup(unsigned continuation,unsigned fault)
     CHECK(pmtf_begin(rmtfs,auth_owner));
 }
 static int rmtfs_drive(void)
-{for(unsigned n=0;n<514;n++){int result=pmtf_step(rmtfs);if(result!=1)return result;}return 1;}
+{
+    for(unsigned n=0;n<514;n++){
+        int result=pmtf_step(rmtfs);
+#if EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS
+        struct pwmt_transaction*t=&rmtfs->assignment.transaction;
+        if(t->events&&t->events<=PWMT_EVENTS){
+            unsigned k=t->events-1;struct pwmt_event*e=&t->event[k];
+            CHECK(pmtf_timing.state==(uintptr_t)rmtfs&&pmtf_timing.event==k&&pmtf_timing.ticks[0]==e->before);
+            CHECK(pmtf_timing.seen==1||pmtf_timing.seen==3||pmtf_timing.seen==7||pmtf_timing.seen==15);
+            if(pmtf_timing.seen==15){
+                CHECK(pmtf_timing.ticks[3]==e->after);
+                uint64_t a=pmtf_timing_span(rmtfs,k,0),b=pmtf_timing_span(rmtfs,k,1),c=pmtf_timing_span(rmtfs,k,2);
+                CHECK(a!=UINT64_MAX&&b!=UINT64_MAX&&c!=UINT64_MAX&&a+b+c==e->after-e->before);
+            }
+        }
+#endif
+        if(result!=1)return result;
+    }return 1;
+}
 #ifndef PMTF_TEST_ENTRY
 #define PMTF_TEST_ENTRY main
 #endif

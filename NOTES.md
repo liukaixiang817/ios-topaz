@@ -213,6 +213,31 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   Never mutate this inode; new payload needs a separate file. Another2 unused
   packaging files33919909B deleted after image validation, private SHA manifest
   in the RMTFS candidate; baseline/root/backups/current artifacts retained.
+- Physical RMTFS fast-seal trial d93800a COMMITTED/PUSHED, image2150a9d9...
+  sentONCE02:09:28.239410Z, USB02:09:36.209189Z, full100573184B payload,
+  nativeACK/hostexit0 at02:11:25.993594Z. Actual sealed34800B NormalNC record
+  again verifies all30720pages,complete1/error0; freshNV/CE/HTT accepted.
+  Human photoB000BAB8 still shows RMTFS HOLD4/phase21,512pages, transaction
+  TIME3 at first CLEAN/event1,0secure rounds, returned1/cachecomplete,error0,
+  AUTHdone1/error0. Saved check age0x2a4884 (~144ms); optimization did NOT
+  resolve100ms issued-step failure. No WLAN READY/scan/network result.
+  User's photo-return workflow followed; actualselectedFASTBOOT confirmed.
+  Exact photo/outcome/source snapshots retained privately; candidate SPENT.
+  NEXT split saved timing at existing validation boundaries to identify cost,
+  without relaxing deadlines, seals, ownership or issuing new target calls.
+- LOCAL saved-timing RMTFS candidate built and qualified, NOT SENT yet:
+  firmware-native-rmtfs-timing-0001 image9a749d37c0377f5875fb6b67fae965324eb651abdf810b95e0ca035ee73bc6bc,
+  driver1dc51d59d886ce024ed9779e864369958173d115d4080c833de498d19c5fba8c.
+  Capture four ALREADY saved owner timestamps outside sealed control state;
+  show AT / seals+call / auth-current intervals on GOP rows11..13. No extra
+  counter/firmware/AT/cache/SMC operation, no validation/deadline relaxation.
+  DiagnosticOFF actual COFF(excepttimestamp)/MachO(allbytes) identical;
+  current native terminal closure/vector identity/maxframe816B PASS.
+  Guarded ASAN/UBSAN full diagnosticON producer21400782checks/15scenarios
+  and ten public tests PASS; partial/backwards/mismatched records show unknown
+  or original fallback, no state mutation. Old exact-seal qualification reused
+  by unchanged function/layout/source identity; historical QEMU not rerun.
+  NormalNC/current memory/payload/own firmware unchanged. Fresh freeze/send next.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.

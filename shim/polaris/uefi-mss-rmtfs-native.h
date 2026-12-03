@@ -7,6 +7,9 @@
 #ifndef EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE
 #define EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE 0
 #endif
+#ifndef EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS
+#define EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS 0
+#endif
 #if (EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE != 0 && EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE != 1) || (EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE && !EFI_XNU_WIFI_NATIVE_FAULT_HOLD)
 #error "RMTFS authentication envelope requires the terminal native fault diagnostic"
 #endif
@@ -29,6 +32,35 @@ struct pmtf_state {
     uint8_t digest[32];
     uint64_t service; /* Later unique consumer, excluded from grant seal. */
 };
+#if EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS
+/* Observe timestamps ALREADY saved by the existing owner checks. This private
+ * diagnostic is outside the sealed state and never controls admission. No new
+ * clock/firmware/target access, deadline or validation call is introduced. */
+struct pmtf_timing {
+    uint64_t state,ticks[4];unsigned event,seen;
+};
+static struct pmtf_timing pmtf_timing;
+static inline void pmtf_timing_begin(const struct pmtf_state*s,unsigned event,uint64_t now)
+{
+    if(event>=PWMT_EVENTS)return;
+    pmtf_timing=(struct pmtf_timing){.state=(uintptr_t)s,.ticks={now,0,0,0},.event=event,.seen=1};
+}
+static inline void pmtf_timing_note(const struct pmtf_state*s,unsigned event,unsigned point,uint64_t now)
+{
+    if(point<1||point>3||pmtf_timing.state!=(uintptr_t)s||pmtf_timing.event!=event||
+       pmtf_timing.seen!=(1u<<point)-1)return;
+    pmtf_timing.ticks[point]=now;pmtf_timing.seen|=1u<<point;
+}
+static inline uint64_t pmtf_timing_span(const struct pmtf_state*s,unsigned event,unsigned part)
+{
+    if(part>=3||event>=PWMT_EVENTS||pmtf_timing.state!=(uintptr_t)s||pmtf_timing.event!=event||
+       (pmtf_timing.seen&(3u<<part))!=(3u<<part)||pmtf_timing.ticks[part+1]<pmtf_timing.ticks[part])return UINT64_MAX;
+    return pmtf_timing.ticks[part+1]-pmtf_timing.ticks[part];
+}
+#else
+#define pmtf_timing_begin(s,event,now) ((void)0)
+#define pmtf_timing_note(s,event,point,now) ((void)0)
+#endif
 #if defined(POLARIS_MSS_RMTFS_SOFTWARE_PEER)
 static int pmtf_write_zero(uint64_t,struct pmtf_zero*);
 static int pmtf_cache_page(uint64_t,unsigned,struct pwmk_record*);
@@ -139,7 +171,9 @@ static inline int pmtf_step(struct pmtf_state*s)
         int next=pwmt_next(&q->transaction,o->last,&c);
 #endif
         if(next==PWMT_ZERO)break;if(next!=PWMT_IO)return pmtf_fail(s,2);
+        pmtf_timing_begin(s,k,o->last);
         if(!pmtf_at(s,&q->descriptor_AT[k],(uintptr_t)&q->page))return pmtf_fail(s,3);
+        pmtf_timing_note(s,k,1,o->last);
         uint8_t before[32],after[32],ob[32],oa[32];int returned;
         if(c.operation==PWMT_SMC){
             q->response[k]=c.registers;if(!pmsc_mark_effect(o,PMSC_SECURE))return pmtf_fail(s,3);
@@ -152,7 +186,14 @@ static inline int pmtf_step(struct pmtf_state*s)
             returned=pmtf_cache_page((uintptr_t)&q->page,op,&q->cache[k]);
             pmtf_seal(s,&q->cache[k],sizeof(q->cache[k]),after);pmtf_owner_seal(o,0,0,oa);
         }
+#if EFI_XNU_WIFI_NATIVE_RMTFS_DIAGNOSTICS
+        if(!pgcd_equal(before,after,32)||!pgcd_equal(ob,oa,32)||!pmtf_live(s))return pmtf_fail(s,3);
+        pmtf_timing_note(s,k,2,o->last);
+        if(!pmsn_current((void*)(uintptr_t)s->auth))return pmtf_fail(s,3);
+        pmtf_timing_note(s,k,3,o->last);q->after[k]=o->current;
+#else
         if(!pgcd_equal(before,after,32)||!pgcd_equal(ob,oa,32)||!pmtf_live(s)||!pmsn_current((void*)(uintptr_t)s->auth))return pmtf_fail(s,3);q->after[k]=o->current;
+#endif
 #if EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE
         int completed=pwmt_auth_complete(&q->transaction,&c,o->last,returned,c.operation==PWMT_SMC?&q->response[k]:0,c.operation==PWMT_SMC?0:&q->cache[k]);
 #else

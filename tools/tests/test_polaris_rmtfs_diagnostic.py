@@ -7,7 +7,52 @@ from pathlib import Path
 from tools.tests.test_polaris_mss_word_trace import ROOT, execute, function
 
 
+def saved_timing_source():
+    text = (ROOT/'shim/polaris/uefi-mss-rmtfs-native.h').read_text()
+    start = text.index('struct pmtf_timing {')
+    return text[start:text.index('#else\n#define pmtf_timing_begin', start)]
+
+
 class RmtfsDiagnosticTests(unittest.TestCase):
+    def test_saved_timing_only_copies_existing_values_and_bounds_spans(self):
+        execute(r'''
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+#define PWMT_EVENTS 6
+struct pmtf_state {uint64_t control[8];};
+''' + saved_timing_source() + r'''
+int main(void){
+ struct pmtf_state a={{1,2,3}},b={{4,5,6}},before=a;
+ const unsigned invalid[]={0,4,31,32,UINT32_MAX};
+ for(unsigned event=0;event<6;event++){
+  pmtf_timing_begin(&a,event,100);assert(pmtf_timing.seen==1);
+  struct pmtf_timing saved=pmtf_timing;
+  pmtf_timing_note(&b,event,1,120);pmtf_timing_note(&a,event+1,1,120);
+  pmtf_timing_note(&a,event,2,120);
+  for(unsigned i=0;i<sizeof(invalid)/sizeof(invalid[0]);i++)pmtf_timing_note(&a,event,invalid[i],120);
+  assert(!memcmp(&saved,&pmtf_timing,sizeof(saved)));
+  for(unsigned i=0;i<3;i++)assert(pmtf_timing_span(&a,event,i)==UINT64_MAX);
+  pmtf_timing_note(&a,event,1,120);assert(pmtf_timing_span(&a,event,0)==20);
+  pmtf_timing_note(&a,event,2,180);assert(pmtf_timing_span(&a,event,1)==60);
+  pmtf_timing_note(&a,event,3,1000);assert(pmtf_timing_span(&a,event,2)==820);
+  saved=pmtf_timing;pmtf_timing_note(&a,event,3,1001);
+  pmtf_timing_begin(&b,6,1);pmtf_timing_begin(&b,UINT32_MAX,1);
+  assert(!memcmp(&saved,&pmtf_timing,sizeof(saved)));
+  assert(pmtf_timing_span(&b,event,0)==UINT64_MAX&&pmtf_timing_span(&a,event+1,0)==UINT64_MAX);
+  assert(pmtf_timing_span(&a,event,3)==UINT64_MAX&&pmtf_timing_span(&a,event,UINT32_MAX)==UINT64_MAX);
+  for(unsigned mask=0;mask<16;mask++)for(unsigned part=0;part<3;part++){
+   pmtf_timing=saved;pmtf_timing.seen=mask;
+   uint64_t expected=(mask&(3u<<part))==(3u<<part)?saved.ticks[part+1]-saved.ticks[part]:UINT64_MAX;
+   assert(pmtf_timing_span(&a,event,part)==expected);
+   pmtf_timing.ticks[part+1]=pmtf_timing.ticks[part]-1;
+   assert(pmtf_timing_span(&a,event,part)==UINT64_MAX);
+  }
+ }
+ assert(!memcmp(&a,&before,sizeof(a)));return 0;
+}
+''')
+
     def test_auth_envelope_compiler_and_builder_scope(self):
         text = (ROOT/'shim/polaris/uefi-mss-rmtfs-native.h').read_text()
         start = text.index('#ifndef EFI_XNU_WIFI_RMTFS_AUTH_ENVELOPE')
@@ -73,7 +118,7 @@ static unsigned calls;static uint32_t rows[16][2];static const char*labels[16];
 static void pwtg_line(struct pwtg_result*r,unsigned n,const char*label,uint32_t a,uint32_t b){
  (void)r;assert(n<16);rows[n][0]=a;rows[n][1]=b;labels[n]=label;calls++;
 }
-''' + actual + r'''
+''' + saved_timing_source() + actual + r'''
 static uint64_t value(unsigned row){return (uint64_t)rows[row][0]<<32|rows[row][1];}
 int main(void){
  struct pwtg_result r={0};struct pwns_parent s={0},before;
@@ -102,6 +147,20 @@ int main(void){
  s.rmtfs.assignment.transaction.opening=100;s.rmtfs.assignment.transaction.last=90;
  s.rmtfs.assignment.transaction.event[0]=(struct pwmt_event){.before=100,.after=99,.returned=1};
  calls=0;wifi_native_rmtfs_diagnostic_lines(&r,&s);assert(calls==16&&value(7)==UINT64_MAX&&value(8)==UINT64_MAX);
+ /* A matching observed event replaces three rows, with no state mutation or
+  * extra draw call. Missing/backwards boundaries stay explicitly unknown. */
+ pmtf_timing_begin(&s.rmtfs,0,100);pmtf_timing_note(&s.rmtfs,0,1,120);
+ pmtf_timing_note(&s.rmtfs,0,2,180);pmtf_timing_note(&s.rmtfs,0,3,1000);
+ before=s;struct pmtf_timing timing=pmtf_timing;calls=0;
+ wifi_native_rmtfs_diagnostic_lines(&r,&s);assert(calls==16);
+ assert(!memcmp(&before,&s,sizeof(s))&&!memcmp(&timing,&pmtf_timing,sizeof(timing)));
+ assert(value(11)==20&&value(12)==60&&value(13)==820&&!strcmp(labels[13],"TICKS AUTH CHECK"));
+ pmtf_timing.seen=3;calls=0;wifi_native_rmtfs_diagnostic_lines(&r,&s);
+ assert(calls==16&&value(11)==20&&value(12)==UINT64_MAX&&value(13)==UINT64_MAX);
+ pmtf_timing=timing;pmtf_timing.ticks[3]=179;calls=0;wifi_native_rmtfs_diagnostic_lines(&r,&s);
+ assert(calls==16&&value(13)==UINT64_MAX);
+ pmtf_timing=timing;pmtf_timing.event=1;calls=0;wifi_native_rmtfs_diagnostic_lines(&r,&s);
+ assert(calls==16&&!strcmp(labels[11],"SMC X0"));
  return 0;
 }
 ''')
