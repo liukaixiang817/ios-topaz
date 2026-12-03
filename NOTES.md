@@ -15,7 +15,8 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   traffic. This overrides the earlier no-root-download preference and routine
   CI-build guidance for future work. Non-iCloud workspace now exists at
   `~/Library/Application Support/ios-topaz-local/`; the verified baseline is
-  also copied there. Root USB backup and local toolchain setup pending.
+  also copied there. Root USB backup COMPLETE; local Zig0.15.2 cached and
+  Apple clang/ARM64 object builds verified. Local Wi-Fi driver build next.
 - Human confirms the fresh desktop works: physical touch and screen normal;
   then explicitly requests preserving this baseline and prioritizing Wi-Fi,
   referencing kiwiiiii-eth/hakios-fajita and youzjuzi/dipper-xnu. This NEW request
@@ -27,31 +28,34 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   payload.bin63cb23956ff4b5a8d1981a52ae5a9beda4cea956b74686d54bff95f8e664ad96,
   manifests, SHA256SUMS, protocol/controller provenance, actual screenshot/log,
   baseline.json and RESTORE.txt. Copies verified byte-for-byte and read-only.
-  No 16GiB root downloaded; it remains the fully verified immutable on-phone
-  root91515474... . Baseline restore needs a NEW qualified one-use session;
+  The exact16GiB root91515474... is now also backed up locally over USB
+  (see completion below). Baseline restore needs a NEW qualified one-use session;
   copied provenance controller is not permission to replay consumed records.
 - Fresh desktop acceptance: real SpringBoard/stock icons,4big SMP, A630 GLSL/
   IOSurface/GMEM/EAGL pixel selftests PASS; completed GPU submissions progress
   from256 to3584 during human operation; actual FG3/SMB2 sample15% charging.
   Capture0004 has mixed moving rows, capture0005 is stable; human explicitly
   reports no persistent corruption and normal touch. No measured FPS claim.
-  Phone remains LIVE in desktop-session-0001; use its exact controller native
-  drain/atomic exit before the next temporary trial. No new image sent yet.
+  Desktop session later CLOSED with its exact native drain/atomic exit
+  controller; actual FASTBOOT confirmed before the read-only USB backups.
 - Desktop session CLOSED cleanly for the user-authorized USB root backup:
   native RAM drain phase3/error0/cap0x80000003, strict WLED restoration,
   atomic-exit receipt and actual FASTBOOT all pass. New backup image locally
   repacks the pinned63MB RAM recovery: ONLY watchdog loop60->360 ticks
   (300->1800s), kernel/init/all other CPIO entries unchanged and boot ID rebuilt.
   Image0ea5ba822b37565aeb960a965079a07c7d22c19ee687145b052ae4eddbf72b8c.
-  `usb-root-backup.py` is LIVE copying16GiB over USB at~40MB/s, blockRO and
-  ro,noload mount verified, root inode/generation/full142extents match current
-  audit. Do not operate on this phone until that controller completes.
+  USB backup COMPLETE in435.422s (transfer~400s/~40MB/s): exact17179869184B,
+  SHA91515474f2f886e1508e2ef62f0d8dce6fe4188c0dd382e566ba819264d37c0f.
+  Local master `~/Library/Application Support/ios-topaz-local/roots/ios-16.5-20F66-91515474.root.img`
+  is read-only. blockRO/ro,noload, inode/generation/142extents stable, outer
+  header byte-identical, clean unmount, actual FASTBOOT confirmed. No phone
+  storage writes; future root edits must use a separate local clone.
 - Local source is now `~/Library/Application Support/ios-topaz-local/source/ios-topaz`
-  at5cdf1b0 (published with50a2640). Reused1270 local source files; only77 missing
+  at8ac9be7 (published with50a2640,5cdf1b0,1caaf54). Reused1270 local source files; only77 missing
   source files/709695B materialized. Original mirrored checkout/unowned hunk
   untouched except the explicitly owned new source edits below. Future local
   commits/builds use this full local checkout; original source patches mirrored.
-- Wi-Fi fix IN WORK: `pmnc_maps` wrongly required GetMemoryMap Attribute8->2.
+- Wi-Fi map fix COMMITTED/PUSHED, physical qualification IN WORK: `pmnc_maps` wrongly required GetMemoryMap Attribute8->2.
   UEFI7.2.3 says this reports capabilities, not necessarily current settings.
   Preserve attributes across the whole map; still require own GCD active8->2,
   actual pre/post30720-page AT traversal, exact target/ranges and native seals.
@@ -60,6 +64,25 @@ iOS adaptation. No erase/format/resize/GPT or Windows write is approved.
   compiled locally with ASAN/UBSAN:2421915checks PASS. No new physical Wi-Fi
   result yet; the old normal-NC failure cause remains unproven.
   Full test artifacts under local `build/wifi-20261203/mapping-capabilities-0001`.
+  Actual ARM64 COFF and MachO compile PASS; default-OFF emitted objects equal
+  previous header (COFF ignores timestamp only, MachO all bytes). Commits
+  1caaf54 (bounded backup builder),8ac9be7 (map capabilities fix) created locally.
+  Local Zig0.15.2 archive50,635,984B SHA3cc2bab3... verified/extracted to
+  `toolchains/zig-aarch64-macos-0.15.2/`; no whole188MB cloud executable fetched.
+- AU explicitly confirmed by human for this physical Wi-Fi test. No channel
+  profile change needed. Recovered own30 firmware files/64004355B and four GPT
+  identity edges over USB in24.045s, current full modem SHA46144cad... unchanged,
+  transient blockRO/readonly mount, outer header unchanged, actual FASTBOOT.
+  First capture stopped only because host manifest was still materializing;
+  no files were mounted then and it returned FASTBOOT normally. Distinct
+  second capture completed; records in retest-20261203/wifi-build-inputs-readonly-0002.
+- Local payload rebuilt byte-identical: base36510896B SHA111c2a2d...; complete
+  own-firmware payload100573184B SHAdc522cdb... . GPU bundle reused from saved
+  desktop, current own firmware copied over USB, kernel6241bd... cached once.
+  Ten required original EFI drivers extracted from already local original UEFI;
+  no old100MB payload or188MB cloud Zig binary downloaded. Fresh candidate
+  `research/polaris/uefi-ios-0190/wifi/firmware-native-modem-nc-map-0001` is being
+  built in the non-iCloud source repo. No new Wi-Fi image has reached phone yet.
 - Reference heads queried: fajita e5596df1e4d14cecb7f96192f17084e1b77c1692
   (2026-12-01), dipper5fcd75220a6bec12f55e2c8284f4d0854c73c24c (2026-11-19).
   Download only selected Wi-Fi sources/docs, never their binaries/firmware.
